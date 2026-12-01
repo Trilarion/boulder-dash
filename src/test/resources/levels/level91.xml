@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<bd-level xmlns="fr.enssat.boulderdash">
+    <name>Legacy Dated Test Level</name>
+    <date format="utc">
+        <created>2019-01-02/03:04:05</created>
+        <modified>0000-00-00/00:00:00</modified>
+    </date>
+    <size>
+        <width>1</width>
+        <height>1</height>
+    </size>
+    <grid state="initial">
+        <line index="0">
+            <item index="0">
+                <sprite group="field" name="dirt" state="initial"/>
+            </item>
+        </line>
+    </grid>
+</bd-level>

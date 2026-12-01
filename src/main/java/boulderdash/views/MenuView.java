@@ -18,7 +18,7 @@ public class MenuView extends JFrame {
         // initialize the view
         setVisible(true);
         setResizable(false);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
         setBounds(100, 100, 200, 100); // TODO replace with constants
         setSize(432, 536);
         setTitle("Boulder Dash | Menu");

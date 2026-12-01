@@ -16,58 +16,20 @@ public class ModelConvertHelper {
      * @return Model associated to given sprite name
      */
     public static @NotNull DisplayableElementModel toModel(@NotNull String spriteName, boolean isConvertible) throws UnknownModelException {
-        DisplayableElementModel element;
+        DisplayableElementModel element = switch (spriteName) { // TODO this is a mapping from String to Model (can be done better?)
+            case "black", "Black" -> new EmptyModel();
+            case "boulder", "Boulder" -> new BoulderModel(isConvertible);
+            case "brickwall", "Brick Wall" -> new BrickWallModel();
+            case "diamond", "Diamond" -> new DiamondModel();
+            case "dirt", "Dirt" -> new DirtModel();
+            case "magicwall", "Magic Wall" -> new MagicWallModel();
+            case "rockford", "Rockford" -> new RockfordModel();
+            case "steelwall", "Steel Wall" -> new SteelWallModel();
+            case "expandingwall", "Expanding Wall" -> new ExpandingWallModel();
+            default -> throw new UnknownModelException("Unknown model element > " + spriteName);
+        };
 
         // Instantiates the sprite element matching the given sprite name
-        switch (spriteName) { // TODO this is a mapping from String to Model (can be done better?)
-            case "black":
-            case "Black":
-                element = new EmptyModel();
-                break;
-
-            case "boulder":
-            case "Boulder":
-                element = new BoulderModel(isConvertible);
-                break;
-
-            case "brickwall":
-            case "Brick Wall":
-                element = new BrickWallModel();
-                break;
-
-            case "diamond":
-            case "Diamond":
-                element = new DiamondModel();
-                break;
-
-            case "dirt":
-            case "Dirt":
-                element = new DirtModel();
-                break;
-
-            case "magicwall":
-            case "Magic Wall":
-                element = new MagicWallModel();
-                break;
-
-            case "rockford":
-            case "Rockford":
-                element = new RockfordModel();
-                break;
-
-            case "steelwall":
-            case "Steel Wall":
-                element = new SteelWallModel();
-                break;
-
-            case "expandingwall":
-            case "Expanding Wall":
-                element = new ExpandingWallModel();
-                break;
-
-            default:
-                throw new UnknownModelException("Unknown model element > " + spriteName);
-        }
 
         return element;
     }

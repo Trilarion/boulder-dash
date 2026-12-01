@@ -10,6 +10,7 @@ import boulderdash.utils.Observable;
 import org.jetbrains.annotations.Nullable;
 
 import java.awt.image.BufferedImage;
+import java.util.Objects;
 
 /**
  * Levels are loaded from XML file. The view knows the model, the controller is
@@ -312,11 +313,8 @@ public class LevelModel extends Observable<String> implements Runnable {
     public BufferedImage getImage(int x, int y) {
         DisplayableElementModel elementModel = getDisplayableElement(x, y);
 
-        if (elementModel == null) {
-            return new DirtModel().getSprite();
-        }
+        return Objects.requireNonNullElseGet(elementModel, DirtModel::new).getSprite();
 
-        return elementModel.getSprite();
     }
 
     /**

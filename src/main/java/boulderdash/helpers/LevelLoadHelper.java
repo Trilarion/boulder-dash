@@ -20,10 +20,8 @@ import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 import java.io.IOException;
 import java.io.InputStream;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.time.Instant;
+import java.util.Optional;
 
 /**
  * Proceeds level load routine
@@ -35,14 +33,13 @@ public class LevelLoadHelper {
     private static final int limitsHeight = 2;
     private static final int limitsOffsetWidth = 1;
     private static final int limitsOffsetHeight = 1;
-    private final SimpleDateFormat dateFormatter;
     private String levelId;
     private Document levelDOM;
     private XPath xpathBuilder;
     // Parsed values
     private String nameValue;
-    private Date dateCreatedValue; // TODO Date is obsolete type, can we use another one
-    private Date dateModifiedValue;
+    private @Nullable Instant dateCreatedValue;
+    private @Nullable Instant dateModifiedValue;
     private int widthSizeValue;
     private int heightSizeValue;
     private RockfordModel rockfordInstance;
@@ -57,38 +54,40 @@ public class LevelLoadHelper {
      * @param levelId Level identifier
      */
     public LevelLoadHelper(String levelId) {
-        this.levelId = levelId;
-        diamondsToCatch = 0;
-
-        // Requirements
-        dateFormatter = new SimpleDateFormat("yyy-MM-dd/HH:mm:ss", Locale.ENGLISH);
-
-        if (this.levelId != null) {
-            // Let's go.
-            loadLevelData();
-        }
+        this(LevelStore.getDefault(), levelId);
     }
 
     /**
-     * Gets level storage path
-     *
-     * @return Level path, with file extension
+     * @param levelStore Level store to load from
+     * @param levelId    Level identifier
      */
-    private @Nullable InputStream getLevelPathInDataStore() {
-        String name = "/levels/level" + levelId + ".xml"; // TODO this is fragile (we don't really know if this exists)
-        return LevelLoadHelper.class.getResourceAsStream(name);
+    public LevelLoadHelper(@NotNull LevelStore levelStore, String levelId) {
+        this.levelId = levelId;
+        diamondsToCatch = 0;
+
+        if (this.levelId != null) {
+            // Let's go.
+            loadLevelData(levelStore);
+        }
     }
 
     /**
      * Loads the level data into instance data space
      */
-    private void loadLevelData() {
+    private void loadLevelData(@NotNull LevelStore levelStore) {
         xpathBuilder = XPathFactory.newInstance().newXPath();
 
-        InputStream pathToData = getLevelPathInDataStore();
+        try (InputStream levelData = levelStore.openLevel(levelId)) {
+            if (levelData == null) {
+                throw new IllegalArgumentException("Level not found > " + levelId); // TODO checked exception
+            }
 
-        // Parse & process level data
-        parseLevelData(pathToData);
+            // Parse & process level data
+            parseLevelData(levelData);
+        } catch (IOException e) {
+            e.printStackTrace(); // TODO rethrow exception
+            return;
+        }
         processLevelData();
     }
 
@@ -121,7 +120,7 @@ public class LevelLoadHelper {
             processDateElement();
             processSizeElement();
             processGridElement();
-        } catch (XPathExpressionException | ParseException e) {
+        } catch (XPathExpressionException e) {
             e.printStackTrace(); // TODO rethrow exception
         }
     }
@@ -135,14 +134,11 @@ public class LevelLoadHelper {
     }
 
     /**
-     * Processes the 'date' element
+     * Processes the optional 'date' element. Missing or invalid dates are treated as unknown.
      */
-    private void processDateElement() throws XPathExpressionException, ParseException {
-        // Returns level creation date value
-        dateCreatedValue = dateFormatter.parse(xpathBuilder.compile("/bd-level/date[@format='utc']/created").evaluate(levelDOM));
-
-        // Returns level modification date value
-        dateModifiedValue = dateFormatter.parse(xpathBuilder.compile("/bd-level/date[@format='utc']/modified").evaluate(levelDOM));
+    private void processDateElement() throws XPathExpressionException {
+        dateCreatedValue = LevelDateHelper.parse(xpathBuilder.compile("/bd-level/date/created").evaluate(levelDOM)).orElse(null);
+        dateModifiedValue = LevelDateHelper.parse(xpathBuilder.compile("/bd-level/date/modified").evaluate(levelDOM)).orElse(null);
     }
 
     /**
@@ -289,37 +285,19 @@ public class LevelLoadHelper {
     /**
      * Gets the creation date value
      *
-     * @return Creation date value
+     * @return Creation date, or empty if unknown
      */
-    public Date getDateCreatedValue() {
-        return dateCreatedValue;
-    }
-
-    /**
-     * Sets the creation date value
-     *
-     * @param dateCreatedValue Creation date value
-     */
-    private void setDateCreatedValue(Date dateCreatedValue) {
-        this.dateCreatedValue = dateCreatedValue;
+    public @NotNull Optional<Instant> getDateCreatedValue() {
+        return Optional.ofNullable(dateCreatedValue);
     }
 
     /**
      * Gets the modified date value
      *
-     * @return Modified date value
+     * @return Modified date, or empty if unknown
      */
-    public Date getDateModifiedValue() {
-        return dateModifiedValue;
-    }
-
-    /**
-     * Sets the modified date value
-     *
-     * @param dateModifiedValue Modified date value
-     */
-    private void setDateModifiedValue(Date dateModifiedValue) {
-        this.dateModifiedValue = dateModifiedValue;
+    public @NotNull Optional<Instant> getDateModifiedValue() {
+        return Optional.ofNullable(dateModifiedValue);
     }
 
     /**

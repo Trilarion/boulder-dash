@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<bd-level xmlns="fr.enssat.boulderdash">
+    <name>Dated Test Level</name>
+    <date format="iso-8601">
+        <created>2024-03-01T12:00:00Z</created>
+        <modified>2025-06-15T08:30:00Z</modified>
+    </date>
+    <size>
+        <width>1</width>
+        <height>1</height>
+    </size>
+    <grid state="initial">
+        <line index="0">
+            <item index="0">
+                <sprite group="field" name="dirt" state="initial"/>
+            </item>
+        </line>
+    </grid>
+</bd-level>

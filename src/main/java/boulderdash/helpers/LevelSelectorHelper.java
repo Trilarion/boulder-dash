@@ -20,8 +20,8 @@ public class LevelSelectorHelper {
      * @return Available levels
      */
     private static String @NotNull [] listAvailableLevels() {
-        return new String[]{"01", "02", "03", "04", "05"};
-    } // TODO discover from resources the available levels, do not hardcode
+        return LevelStore.getDefault().listLevelIds().toArray(String[]::new);
+    }
 
     /**
      * Creates the level list

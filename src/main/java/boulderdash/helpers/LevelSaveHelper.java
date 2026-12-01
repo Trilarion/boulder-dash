@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 import org.w3c.dom.bootstrap.DOMImplementationRegistry;
 import org.w3c.dom.ls.DOMImplementationLS;
 import org.w3c.dom.ls.LSOutput;
@@ -15,10 +16,12 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Optional;
 
 
 /**
@@ -26,20 +29,51 @@ import java.util.regex.Pattern;
  * Can iterate on internal representation of a map and serialize it to XML
  */
 public class LevelSaveHelper {
-    private static final String pathToDataStore = "./res/levels";
+    private final LevelStore levelStore;
     private String levelId;
     private DisplayableElementModel[][] groundGrid;
+    private boolean saved;
 
     /**
+     * Saves (overwrites) the given level in the default level store
+     *
      * @param levelId    Level identifier
      * @param groundGrid Ground grid
      */
     public LevelSaveHelper(String levelId, DisplayableElementModel[][] groundGrid) {
+        this(LevelStore.getDefault(), levelId, groundGrid);
+    }
+
+    /**
+     * Saves the grid as a new level in the default level store
+     *
+     * @param groundGrid Ground grid
+     */
+    public LevelSaveHelper(DisplayableElementModel[][] groundGrid) {
+        this(LevelStore.getDefault(), groundGrid);
+    }
+
+    /**
+     * Saves the grid as a new level in the given level store
+     *
+     * @param levelStore Level store
+     * @param groundGrid Ground grid
+     */
+    public LevelSaveHelper(@NotNull LevelStore levelStore, DisplayableElementModel[][] groundGrid) {
+        this(levelStore, levelStore.nextFreeLevelId(), groundGrid);
+    }
+
+    /**
+     * Saves (overwrites) the given level in the given level store
+     *
+     * @param levelStore Level store
+     * @param levelId    Level identifier
+     * @param groundGrid Ground grid
+     */
+    public LevelSaveHelper(@NotNull LevelStore levelStore, String levelId, DisplayableElementModel[][] groundGrid) {
+        this.levelStore = levelStore;
         this.levelId = levelId;
         this.groundGrid = groundGrid;
-
-        // Requirements
-        SimpleDateFormat dateFormatter = new SimpleDateFormat("yyy-MM-dd/HH:mm:ss", Locale.ENGLISH);
 
         if (this.levelId != null) {
             // Let's go.
@@ -48,72 +82,21 @@ public class LevelSaveHelper {
     }
 
     /**
-     * @param groundGrid Ground grid
-     */
-    public LevelSaveHelper(DisplayableElementModel[][] groundGrid) {
-        this(generateNewLevelId(), groundGrid);
-    }
-
-    /**
-     * Generates a new level identifier
-     *
-     * @return Level identifier
-     */
-    private static @NotNull String generateNewLevelId() {
-        File directory = new File(pathToDataStore);
-        int electedLastLevelId, tempLevelId;
-        String matchedId, finalLevelId;
-
-        // Default level identifier
-        electedLastLevelId = 0;
-
-        // File list
-        File[] fileList = directory.listFiles();
-
-        // Regex matcher
-        Pattern pattern = Pattern.compile("^level([0-9]+)\\.xml");
-        Matcher matcher;
-
-        for (File file : fileList) {
-            matcher = pattern.matcher(file.getName());
-
-            if (matcher.matches()) {
-                matchedId = matcher.group(1);
-
-                if (!matchedId.isEmpty()) {
-                    tempLevelId = Integer.parseInt(matchedId);
-
-                    if (tempLevelId > electedLastLevelId) {
-                        electedLastLevelId = tempLevelId;
-                    }
-                } else {
-                    System.out.println("Match found but result empty for > " + file.getName());
-                }
-            } else {
-                System.out.println("No match found for > " + file.getName());
-            }
-        }
-
-        // Increment
-        electedLastLevelId += 1;
-
-        // Stringify
-        if (electedLastLevelId < 10) {
-            finalLevelId = "0" + electedLastLevelId;
-        } else {
-            finalLevelId = Integer.toString(electedLastLevelId);
-        }
-
-        return "level" + finalLevelId;
-    }
-
-    /**
      * Gets level storage path
      *
      * @return Level path, with file extension
      */
-    private @NotNull String getLevelPathInDataStore() {
-        return pathToDataStore + "/" + levelId + ".xml";
+    private @NotNull Path getLevelPathInDataStore() {
+        return levelStore.getUserLevelPath(levelId);
+    }
+
+    /**
+     * Whether the level was written successfully
+     *
+     * @return True if the level file was written
+     */
+    public boolean isSaved() {
+        return saved;
     }
 
     /**
@@ -149,19 +132,24 @@ public class LevelSaveHelper {
      * @param document Document to be saved
      */
     private void writeDocumentToDisk(Document document) {
-        boolean isSuccessful = true;
+        Path target = getLevelPathInDataStore();
 
         try {
+            Files.createDirectories(target.getParent());
+
             DOMImplementationRegistry registry = DOMImplementationRegistry.newInstance();
             DOMImplementationLS impls = (DOMImplementationLS) registry.getDOMImplementation("LS");
             LSSerializer serializer = impls.createLSSerializer();
 
-            LSOutput domOutput = impls.createLSOutput();
-            domOutput.setCharacterStream(new java.io.FileWriter(getLevelPathInDataStore()));
+            try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
+                LSOutput domOutput = impls.createLSOutput();
+                domOutput.setEncoding(StandardCharsets.UTF_8.name());
+                domOutput.setCharacterStream(writer);
 
-            serializer.write(document, domOutput);
+                saved = serializer.write(document, domOutput);
+            }
         } catch (IOException | ClassNotFoundException | InstantiationException | IllegalAccessException e) {
-            isSuccessful = false;
+            saved = false;
             e.printStackTrace(); // TODO rethrow exception
         }
     }
@@ -187,21 +175,43 @@ public class LevelSaveHelper {
      * @return Date node
      */
     private @NotNull Node dateNode(@NotNull Document document) {
-        // Get values
-        String dateCreatedValue, dateModifiedValue;
-
-        dateCreatedValue = "0000-00-00/00:00:00";
-        dateModifiedValue = "0000-00-00/00:00:00";
+        Instant now = Instant.now();
+        // Keep the creation date when overwriting an existing level
+        Instant created = readExistingCreatedDate().orElse(now);
 
         // Create element
         Element dateElement = document.createElement("date");
 
-        dateElement.setAttribute("format", "utc");
+        dateElement.setAttribute("format", LevelDateHelper.FORMAT_NAME);
 
-        dateElement.appendChild(textNode(document, "created", dateCreatedValue));
-        dateElement.appendChild(textNode(document, "modified", dateModifiedValue));
+        dateElement.appendChild(textNode(document, "created", LevelDateHelper.format(created)));
+        dateElement.appendChild(textNode(document, "modified", LevelDateHelper.format(now)));
 
         return dateElement;
+    }
+
+    /**
+     * Reads the creation date of the level file that is about to be overwritten, if any
+     *
+     * @return Creation date, or empty if there is no such file or it has no valid date
+     */
+    private @NotNull Optional<Instant> readExistingCreatedDate() {
+        File existingFile = getLevelPathInDataStore().toFile();
+        if (!existingFile.isFile()) {
+            return Optional.empty();
+        }
+
+        try {
+            Document existing = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(existingFile);
+            NodeList createdNodes = existing.getElementsByTagName("created");
+            if (createdNodes.getLength() == 0) {
+                return Optional.empty();
+            }
+            return LevelDateHelper.parse(createdNodes.item(0).getTextContent());
+        } catch (Exception e) {
+            e.printStackTrace(); // TODO rethrow exception
+            return Optional.empty();
+        }
     }
 
     /**

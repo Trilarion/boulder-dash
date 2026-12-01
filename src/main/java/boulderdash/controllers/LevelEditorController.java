@@ -1,8 +1,8 @@
 package boulderdash.controllers;
 
 import boulderdash.exceptions.LevelConstraintNotRespectedException;
-import boulderdash.helpers.LevelRemoveHelper;
 import boulderdash.helpers.LevelSaveHelper;
+import boulderdash.helpers.LevelStore;
 import boulderdash.models.LevelModel;
 import boulderdash.views.HelpView;
 import boulderdash.views.LevelEditorView;
@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 
 /**
  * Manages the level editor controller.
@@ -63,12 +64,19 @@ public class LevelEditorController implements ActionListener {
                         // Create a new level
                         levelSave = new LevelSaveHelper(levelModel.getGroundLevelModel());
                     } else {
-                        // Overwrite existing level
+                        // Overwrite existing level (a bundled level gets a user copy that takes precedence)
                         levelSave = new LevelSaveHelper(levelId, levelModel.getGroundLevelModel());
                     }
 
+                    if (!levelSave.isSaved()) {
+                        JFrame frameDialog = new JFrame("Error");
+                        JOptionPane.showMessageDialog(frameDialog, "Level could not be saved to "
+                                + LevelStore.getDefault().getUserLevelDirectory());
+                        break;
+                    }
+
                     JFrame frameDialog = new JFrame("Info");
-                    JOptionPane.showMessageDialog(frameDialog, "Level saved");
+                    JOptionPane.showMessageDialog(frameDialog, "Level " + levelSave.getLevelId() + " saved");
 
                     levelEditorView.openedLevelChange(levelSave.getLevelId());
                 } catch (LevelConstraintNotRespectedException e) {
@@ -84,10 +92,29 @@ public class LevelEditorController implements ActionListener {
 
                 if (levelId == null || levelId.isEmpty()) {
                     JOptionPane.showMessageDialog(frameDialog, "Level not yet saved, no need to delete it!");
-                } else {
-                    new LevelRemoveHelper(levelId);
-                    JOptionPane.showMessageDialog(frameDialog, "Level deleted!");
+                    break;
+                }
 
+                LevelStore levelStore = LevelStore.getDefault();
+                boolean bundled = levelStore.isBundled(levelId);
+
+                if (!levelStore.isUserLevel(levelId)) {
+                    JOptionPane.showMessageDialog(frameDialog, "Level " + levelId + " ships with the game and can't be deleted.");
+                    break;
+                }
+
+                try {
+                    levelStore.deleteUserLevel(levelId);
+                } catch (IOException e) {
+                    JOptionPane.showMessageDialog(frameDialog, "Level could not be deleted: " + e.getMessage());
+                    break;
+                }
+
+                if (bundled) {
+                    JOptionPane.showMessageDialog(frameDialog, "Your changes to level " + levelId + " were deleted, the original level is back.");
+                    levelEditorView.openedLevelChange(levelId);
+                } else {
+                    JOptionPane.showMessageDialog(frameDialog, "Level deleted!");
                     levelEditorView.openedLevelChange(null);
                 }
                 break;

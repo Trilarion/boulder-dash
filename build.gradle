@@ -3,14 +3,18 @@ plugins {
     id 'application'
 }
 
-group 'boulderdash'
-version '1.0'
+group = 'boulderdash'
+version = '1.0'
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
-mainClassName = 'boulderdash.Game'
+application {
+    mainClass = 'boulderdash.Game'
+}
 
 repositories {
     mavenCentral()
@@ -18,14 +22,24 @@ repositories {
 
 dependencies {
     implementation files('libs/jl1.0.1.jar')
-    compileOnly 'org.jetbrains:annotations:24.1.0'
-    testImplementation 'junit:junit:4.13.2'
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-jar {
+tasks.named('test') {
+    useJUnitPlatform()
+    systemProperty 'java.awt.headless', 'true'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('jar') {
     manifest {
-        attributes(
-                'Main-Class': project.mainClassName
-        )
+        attributes('Main-Class': application.mainClass)
     }
 }
