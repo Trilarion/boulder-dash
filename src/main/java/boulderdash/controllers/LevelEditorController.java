@@ -1,5 +1,6 @@
 package boulderdash.controllers;
 
+import boulderdash.helpers.ErrorReporter;
 import boulderdash.exceptions.LevelConstraintNotRespectedException;
 import boulderdash.helpers.LevelSaveHelper;
 import boulderdash.helpers.LevelStore;
@@ -68,13 +69,6 @@ public class LevelEditorController implements ActionListener {
                         levelSave = new LevelSaveHelper(levelId, levelModel.getGroundLevelModel());
                     }
 
-                    if (!levelSave.isSaved()) {
-                        JFrame frameDialog = new JFrame("Error");
-                        JOptionPane.showMessageDialog(frameDialog, "Level could not be saved to "
-                                + LevelStore.getDefault().getUserLevelDirectory());
-                        break;
-                    }
-
                     JFrame frameDialog = new JFrame("Info");
                     JOptionPane.showMessageDialog(frameDialog, "Level " + levelSave.getLevelId() + " saved");
 
@@ -82,12 +76,14 @@ public class LevelEditorController implements ActionListener {
                 } catch (LevelConstraintNotRespectedException e) {
                     JFrame frameDialog = new JFrame("Error");
                     JOptionPane.showMessageDialog(frameDialog, e.getMessage());
+                } catch (IOException e) {
+                    ErrorReporter.report("Level could not be saved to " + LevelStore.getDefault().userLevelDirectory(), e);
                 }
 
                 break;
 
             case "delete":
-                String levelId = levelEditorView.getSelectedLevel();
+                String levelId = levelEditorView.getLevelToDelete();
                 JFrame frameDialog = new JFrame("Info");
 
                 if (levelId == null || levelId.isEmpty()) {

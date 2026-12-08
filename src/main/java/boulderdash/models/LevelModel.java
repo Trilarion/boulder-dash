@@ -1,5 +1,6 @@
 package boulderdash.models;
 
+import boulderdash.exceptions.LevelLoadException;
 import boulderdash.Options;
 import boulderdash.exceptions.LevelConstraintNotRespectedException;
 import boulderdash.exceptions.UnknownModelException;
@@ -41,7 +42,7 @@ public class LevelModel extends Observable<String> implements Runnable {
      * @param audioLoadHelper Audio load helper
      * @param mode            Instance mode
      */
-    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper, String mode) {
+    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper, String mode) throws LevelLoadException {
         this.audioLoadHelper = audioLoadHelper;
         gamePaused = false;
         gameRunning = true;
@@ -68,7 +69,7 @@ public class LevelModel extends Observable<String> implements Runnable {
      * @param levelName       Level name
      * @param audioLoadHelper Audio load helper
      */
-    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper) {
+    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper) throws LevelLoadException {
         this(levelName, audioLoadHelper, "game");
     }
 
@@ -270,7 +271,7 @@ public class LevelModel extends Observable<String> implements Runnable {
             // Disable cursor (important)
             //this.setShowCursor(false);
         } catch (UnknownModelException e) {
-            e.printStackTrace(); // TODO rethrow exception
+            throw new IllegalStateException("Editor offers a block without a model", e);
         }
     }
 
@@ -469,7 +470,8 @@ public class LevelModel extends Observable<String> implements Runnable {
             try {
                 Thread.sleep(Options.DELAY); // TODO is this best practice? what to do better than sleep(time)
             } catch (InterruptedException e) {
-                System.out.println("Interrupted: " + e.getMessage());
+                Thread.currentThread().interrupt();
+                return;
             }
         }
     }
@@ -572,8 +574,7 @@ public class LevelModel extends Observable<String> implements Runnable {
         try {
             Thread.sleep(200);
         } catch (InterruptedException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace(); // TODO rethrow exception
+            Thread.currentThread().interrupt();
         }
         localNotifyObservers();
     }
@@ -618,8 +619,7 @@ public class LevelModel extends Observable<String> implements Runnable {
         try {
             Thread.sleep(50);
         } catch (InterruptedException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace(); // TODO rethrow exception
+            Thread.currentThread().interrupt();
         }
         localNotifyObservers();
     }

@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class BoulderAndDiamondController implements Runnable {
     private final LevelModel levelModel;
-    private final AudioLoadHelper audioLoadHelper; // TODO there is only one audio load helper, can as well make it a singleton
+    private final AudioLoadHelper audioLoadHelper;
 
     /**
      * @param levelModel Level model
@@ -63,7 +63,8 @@ public class BoulderAndDiamondController implements Runnable {
             try {
                 Thread.sleep(250); // TODO is this best practice? what to do better than sleep(time)
             } catch (InterruptedException e) {
-                e.printStackTrace(); // TODO rethrow exception
+                Thread.currentThread().interrupt();
+                return;
             }
         }
     }
@@ -126,7 +127,7 @@ public class BoulderAndDiamondController implements Runnable {
             try {
                 Thread.sleep(25);
             } catch (InterruptedException e) {
-                e.printStackTrace(); // TODO rethrow exception
+                Thread.currentThread().interrupt();
             }
 
             levelModel.setGameRunning(false);

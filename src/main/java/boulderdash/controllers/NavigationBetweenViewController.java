@@ -1,5 +1,7 @@
 package boulderdash.controllers;
 
+import boulderdash.helpers.ErrorReporter;
+import boulderdash.exceptions.LevelLoadException;
 import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.models.LevelModel;
 import boulderdash.views.MenuView;
@@ -58,7 +60,13 @@ public class NavigationBetweenViewController implements ActionListener {
                 // Re-initialize the levelModelForGame...
                 pickedLevelIdentifier = menuView.getLevelIdentifier();
 
-                LevelModel levelModelForGame = new LevelModel(pickedLevelIdentifier, audioLoadHelper);
+                LevelModel levelModelForGame;
+                try {
+                    levelModelForGame = new LevelModel(pickedLevelIdentifier, audioLoadHelper);
+                } catch (LevelLoadException e) {
+                    ErrorReporter.report("The game could not be started", e);
+                    return; // stay in the menu
+                }
                 gameController = new GameController(levelModelForGame, audioLoadHelper, this);
 
                 if (levelEditorController != null) {

@@ -1,5 +1,7 @@
 package boulderdash.helpers;
 
+import java.util.List;
+import java.io.IOException;
 import boulderdash.views.LevelEditorView;
 import boulderdash.views.MenuLevelSelector;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +22,15 @@ public class LevelSelectorHelper {
      * @return Available levels
      */
     private static String @NotNull [] listAvailableLevels() {
-        return LevelStore.getDefault().listLevelIds().toArray(String[]::new);
+        LevelStore levelStore = LevelStore.getDefault();
+        List<String> levelIds;
+        try {
+            levelIds = levelStore.listLevelIds();
+        } catch (IOException e) {
+            ErrorReporter.report("Saved levels could not be listed in " + levelStore.userLevelDirectory(), e);
+            levelIds = levelStore.listBundledLevelIds();
+        }
+        return levelIds.toArray(String[]::new);
     }
 
     /**

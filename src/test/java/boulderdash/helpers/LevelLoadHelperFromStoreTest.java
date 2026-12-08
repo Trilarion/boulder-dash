@@ -1,5 +1,6 @@
 package boulderdash.helpers;
 
+import boulderdash.exceptions.LevelLoadException;
 import boulderdash.models.BoulderModel;
 import boulderdash.models.DiamondModel;
 import boulderdash.models.DisplayableElementModel;
@@ -60,12 +61,33 @@ class LevelLoadHelperFromStoreTest {
     }
 
     @Test
-    void missingLevelFileIsReportedAsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new LevelLoadHelper(store(), "77"));
+    void missingLevelFileIsReported() throws Exception {
+        assertThrows(LevelLoadException.class, () -> new LevelLoadHelper(store(), "77"));
     }
 
     @Test
-    void nullLevelIdLoadsNothing() {
+    void truncatedXmlIsReported() throws Exception {
+        Files.writeString(store().getUserLevelPath("70"), "<bd-level><name>x</name>");
+
+        assertThrows(LevelLoadException.class, () -> new LevelLoadHelper(store(), "70"));
+    }
+
+    @Test
+    void gridOutsideTheDeclaredSizeIsReported() throws Exception {
+        String id = writeLevel("71", 2, 1, line(5, "dirt"));
+
+        assertThrows(LevelLoadException.class, () -> new LevelLoadHelper(store(), id));
+    }
+
+    @Test
+    void invalidSizeIsReported() throws Exception {
+        String id = writeLevel("72", -5, 1);
+
+        assertThrows(LevelLoadException.class, () -> new LevelLoadHelper(store(), id));
+    }
+
+    @Test
+    void nullLevelIdLoadsNothing() throws Exception {
         LevelLoadHelper level = new LevelLoadHelper(store(), null);
 
         assertNull(level.getLevelId());
@@ -73,7 +95,7 @@ class LevelLoadHelperFromStoreTest {
     }
 
     @Test
-    void levelWithoutGridHasEmptyCells() throws IOException {
+    void levelWithoutGridHasEmptyCells() throws Exception {
         String id = writeLevel("10", 2, 2);
 
         DisplayableElementModel[][] grid = new LevelLoadHelper(store(), id).getGroundGrid();
@@ -85,7 +107,7 @@ class LevelLoadHelperFromStoreTest {
     }
 
     @Test
-    void spritesAreMappedToColumnAndRowWithBorderOffset() throws IOException {
+    void spritesAreMappedToColumnAndRowWithBorderOffset() throws Exception {
         // Item index is the column, line index is the row. The loader shifts both by the border.
         String id = writeLevel("11", 3, 2,
                 line(0, "steelwall", null, null),
@@ -99,7 +121,7 @@ class LevelLoadHelperFromStoreTest {
     }
 
     @Test
-    void diamondsAreCounted() throws IOException {
+    void diamondsAreCounted() throws Exception {
         String id = writeLevel("12", 3, 1,
                 line(0, "diamond", "diamond", "boulder"));
 
@@ -107,7 +129,7 @@ class LevelLoadHelperFromStoreTest {
     }
 
     @Test
-    void rockfordPositionAndInstanceAreRecorded() throws IOException {
+    void rockfordPositionAndInstanceAreRecorded() throws Exception {
         String id = writeLevel("13", 3, 2,
                 line(0, null, "rockford", null),
                 line(1, null, null, null));
@@ -122,14 +144,14 @@ class LevelLoadHelperFromStoreTest {
     }
 
     @Test
-    void levelWithoutRockfordHasNoRockfordInstance() throws IOException {
+    void levelWithoutRockfordHasNoRockfordInstance() throws Exception {
         String id = writeLevel("14", 2, 1, line(0, "diamond", null));
 
         assertNull(new LevelLoadHelper(store(), id).getRockfordInstance());
     }
 
     @Test
-    void convertibleAttributeIsReadForBoulders() throws IOException {
+    void convertibleAttributeIsReadForBoulders() throws Exception {
         String id = writeLevel("15", 2, 1,
                 "<line index=\"0\"><item index=\"0\"><sprite group=\"field\" name=\"boulder\" "
                         + "state=\"initial\" convertible=\"1\"/></item>"
@@ -143,18 +165,16 @@ class LevelLoadHelperFromStoreTest {
     }
 
     @Test
-    void unknownSpriteNameLeavesCellEmpty() throws IOException {
+    void unknownSpriteNameIsReported() throws Exception {
         String id = writeLevel("16", 2, 1, line(0, "unicorn", "diamond"));
 
-        LevelLoadHelper level = new LevelLoadHelper(store(), id);
+        LevelLoadException error = assertThrows(LevelLoadException.class, () -> new LevelLoadHelper(store(), id));
 
-        assertNull(level.getGroundGrid()[1][1]);
-        assertInstanceOf(DiamondModel.class, level.getGroundGrid()[2][1]);
-        assertEquals(1, level.getDiamondsToCatch());
+        assertTrue(error.getMessage().contains("unicorn"));
     }
 
     @Test
-    void spriteWithoutNameLeavesCellEmpty() throws IOException {
+    void spriteWithoutNameLeavesCellEmpty() throws Exception {
         String id = writeLevel("17", 1, 1,
                 "<line index=\"0\"><item index=\"0\"><sprite group=\"field\" name=\"\" state=\"initial\"/></item></line>");
 

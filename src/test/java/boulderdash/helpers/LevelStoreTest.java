@@ -20,7 +20,7 @@ class LevelStoreTest {
     Path userDir;
 
     @Test
-    void listsBundledLevelsWhenUserDirectoryIsMissing() {
+    void listsBundledLevelsWhenUserDirectoryIsMissing() throws Exception {
         LevelStore store = new LevelStore(userDir.resolve("does-not-exist"));
 
         assertEquals(List.of("01", "02", "03", "04", "05"), store.listLevelIds());
@@ -28,7 +28,7 @@ class LevelStoreTest {
     }
 
     @Test
-    void listsUserLevelsSortedNumerically() throws IOException {
+    void listsUserLevelsSortedNumerically() throws Exception {
         Files.writeString(userDir.resolve("level12.xml"), "<bd-level/>");
         Files.writeString(userDir.resolve("level07.xml"), "<bd-level/>");
         Files.writeString(userDir.resolve("notes.txt"), "ignored");
@@ -75,7 +75,7 @@ class LevelStoreTest {
     }
 
     @Test
-    void savedNewLevelCanBeLoadedBack() {
+    void savedNewLevelCanBeLoadedBack() throws Exception {
         LevelStore store = new LevelStore(userDir.resolve("created/on/save"));
         DisplayableElementModel[][] grid = new LevelLoadHelper(store, "02").getGroundGrid();
 
@@ -97,7 +97,7 @@ class LevelStoreTest {
     }
 
     @Test
-    void resavingKeepsTheCreationDate() throws IOException {
+    void resavingKeepsTheCreationDate() throws Exception {
         LevelStore store = new LevelStore(userDir);
         DisplayableElementModel[][] grid = new LevelLoadHelper(store, "01").getGroundGrid();
         Files.writeString(store.getUserLevelPath("09"), """

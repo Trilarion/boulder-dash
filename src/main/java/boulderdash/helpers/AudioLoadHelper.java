@@ -3,8 +3,12 @@ package boulderdash.helpers;
 import boulderdash.bridges.SoundJLayerBridge;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.HashMap;
+import java.util.Objects;
 
 /**
  * Manages audio
@@ -12,7 +16,7 @@ import java.util.HashMap;
 public class AudioLoadHelper {
 
     private SoundJLayerBridge musicToPlay;
-    private HashMap<String, SoundJLayerBridge> preloadedSounds;
+    private HashMap<String, byte[]> preloadedSounds;
 
     public AudioLoadHelper() {
         preloadSounds();
@@ -57,19 +61,13 @@ public class AudioLoadHelper {
         preloadedSounds = new HashMap<>();
 
         for (String sound : sounds) {
-            InputStream inputStream = AudioLoadHelper.class.getResourceAsStream("/audio/sounds/" + sound + ".mp3"); // TODO better path handling
-            preloadedSounds.put(sound, new SoundJLayerBridge(inputStream));
+            try (InputStream inputStream = AudioLoadHelper.class.getResourceAsStream("/audio/sounds/" + sound + ".mp3")) { // TODO better path handling
+                Objects.requireNonNull(inputStream, "Sound not found > " + sound);
+                preloadedSounds.put(sound, inputStream.readAllBytes());
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
-    }
-
-    /**
-     * Gets a preloaded sound
-     *
-     * @param soundId Sound identifier
-     * @return Preloaded sound instance
-     */
-    private SoundJLayerBridge getPreloadedSound(String soundId) {
-        return preloadedSounds.get(soundId);
     }
 
     /**
@@ -78,6 +76,7 @@ public class AudioLoadHelper {
      * @param soundId Sound identifier
      */
     public void playSound(String soundId) {
-        getPreloadedSound(soundId).play();
+        // playback closes its stream, so every call needs a new one
+        new SoundJLayerBridge(new ByteArrayInputStream(preloadedSounds.get(soundId))).play();
     }
 }

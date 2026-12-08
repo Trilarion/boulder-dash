@@ -1,5 +1,10 @@
 package boulderdash.helpers;
 
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.io.ByteArrayOutputStream;
+import javax.xml.parsers.ParserConfigurationException;
+import org.xml.sax.SAXException;
 import boulderdash.models.DirtModel;
 import boulderdash.models.DisplayableElementModel;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +21,6 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.File;
 import java.io.IOException;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,6 +33,7 @@ import java.util.Optional;
  * Can iterate on internal representation of a map and serialize it to XML
  */
 public class LevelSaveHelper {
+    private static final System.Logger LOGGER = System.getLogger(LevelSaveHelper.class.getName());
     private final LevelStore levelStore;
     private String levelId;
     private DisplayableElementModel[][] groundGrid;
@@ -40,7 +45,7 @@ public class LevelSaveHelper {
      * @param levelId    Level identifier
      * @param groundGrid Ground grid
      */
-    public LevelSaveHelper(String levelId, DisplayableElementModel[][] groundGrid) {
+    public LevelSaveHelper(String levelId, DisplayableElementModel[][] groundGrid) throws IOException {
         this(LevelStore.getDefault(), levelId, groundGrid);
     }
 
@@ -49,7 +54,7 @@ public class LevelSaveHelper {
      *
      * @param groundGrid Ground grid
      */
-    public LevelSaveHelper(DisplayableElementModel[][] groundGrid) {
+    public LevelSaveHelper(DisplayableElementModel[][] groundGrid) throws IOException {
         this(LevelStore.getDefault(), groundGrid);
     }
 
@@ -59,7 +64,7 @@ public class LevelSaveHelper {
      * @param levelStore Level store
      * @param groundGrid Ground grid
      */
-    public LevelSaveHelper(@NotNull LevelStore levelStore, DisplayableElementModel[][] groundGrid) {
+    public LevelSaveHelper(@NotNull LevelStore levelStore, DisplayableElementModel[][] groundGrid) throws IOException {
         this(levelStore, levelStore.nextFreeLevelId(), groundGrid);
     }
 
@@ -70,7 +75,7 @@ public class LevelSaveHelper {
      * @param levelId    Level identifier
      * @param groundGrid Ground grid
      */
-    public LevelSaveHelper(@NotNull LevelStore levelStore, String levelId, DisplayableElementModel[][] groundGrid) {
+    public LevelSaveHelper(@NotNull LevelStore levelStore, String levelId, DisplayableElementModel[][] groundGrid) throws IOException {
         this.levelStore = levelStore;
         this.levelId = levelId;
         this.groundGrid = groundGrid;
@@ -102,7 +107,7 @@ public class LevelSaveHelper {
     /**
      * Saves the level data into XML storage
      */
-    private void saveLevelData() {
+    private void saveLevelData() throws IOException {
         DocumentBuilderFactory documentFactory = DocumentBuilderFactory.newInstance();
 
         try {
@@ -121,37 +126,60 @@ public class LevelSaveHelper {
 
             // Write to disk
             writeDocumentToDisk(document);
-        } catch (Exception e) {
-            e.printStackTrace(); // TODO rethrow exception
+        } catch (ParserConfigurationException e) {
+            throw new IllegalStateException("XML parser not available", e);
         }
     }
 
     /**
-     * Writes the level document data to disk
+     * Writes the level document data to disk. An existing level file is only replaced once the new
+     * content has been written completely.
      *
      * @param document Document to be saved
      */
-    private void writeDocumentToDisk(Document document) {
+    private void writeDocumentToDisk(Document document) throws IOException {
         Path target = getLevelPathInDataStore();
+        Files.createDirectories(target.getParent());
 
+        byte[] content = serialize(document);
+        Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
         try {
-            Files.createDirectories(target.getParent());
-
-            DOMImplementationRegistry registry = DOMImplementationRegistry.newInstance();
-            DOMImplementationLS impls = (DOMImplementationLS) registry.getDOMImplementation("LS");
-            LSSerializer serializer = impls.createLSSerializer();
-
-            try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
-                LSOutput domOutput = impls.createLSOutput();
-                domOutput.setEncoding(StandardCharsets.UTF_8.name());
-                domOutput.setCharacterStream(writer);
-
-                saved = serializer.write(document, domOutput);
+            Files.write(temporary, content);
+            try {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
             }
-        } catch (IOException | ClassNotFoundException | InstantiationException | IllegalAccessException e) {
-            saved = false;
-            e.printStackTrace(); // TODO rethrow exception
+        } finally {
+            Files.deleteIfExists(temporary);
         }
+        saved = true;
+    }
+
+    /**
+     * Converts the level document to XML
+     *
+     * @param document Document
+     * @return UTF-8 encoded XML
+     */
+    private byte @NotNull [] serialize(Document document) throws IOException {
+        DOMImplementationLS impls;
+        try {
+            impls = (DOMImplementationLS) DOMImplementationRegistry.newInstance().getDOMImplementation("LS");
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException e) {
+            throw new IllegalStateException("XML serializer not available", e);
+        }
+
+        ByteArrayOutputStream content = new ByteArrayOutputStream();
+        LSOutput domOutput = impls.createLSOutput();
+        domOutput.setEncoding(StandardCharsets.UTF_8.name());
+        domOutput.setByteStream(content);
+
+        LSSerializer serializer = impls.createLSSerializer();
+        if (!serializer.write(document, domOutput)) {
+            throw new IOException("Level " + levelId + " could not be converted to XML");
+        }
+        return content.toByteArray();
     }
 
     /**
@@ -208,8 +236,9 @@ public class LevelSaveHelper {
                 return Optional.empty();
             }
             return LevelDateHelper.parse(createdNodes.item(0).getTextContent());
-        } catch (Exception e) {
-            e.printStackTrace(); // TODO rethrow exception
+        } catch (ParserConfigurationException | SAXException | IOException e) {
+            // the date is optional, and a damaged file must still be overwritable
+            LOGGER.log(System.Logger.Level.WARNING, "Creation date of " + existingFile + " could not be read", e);
             return Optional.empty();
         }
     }

@@ -1,5 +1,7 @@
 package boulderdash.controllers;
 
+import boulderdash.helpers.ErrorReporter;
+import boulderdash.exceptions.LevelLoadException;
 import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.models.LevelModel;
 import boulderdash.views.GameView;
@@ -53,8 +55,9 @@ public class GameController implements ActionListener {
                 break;
 
             case "restart":
-                resetGame("restart");
-                audioLoadHelper.playSound("new");
+                if (resetGame("restart")) {
+                    audioLoadHelper.playSound("new");
+                }
                 gameView.getGameFieldView().grabFocus();
                 break;
 
@@ -68,15 +71,25 @@ public class GameController implements ActionListener {
 
     /**
      * Function to reset the game
+     *
+     * @return False if the level could not be loaded again, the current game then stays open
      */
-    private void resetGame(String source) {
-        gameView.dispose();
-
-        if ("restart".equals(source)) {
-            levelModel = new LevelModel(navigationBetweenViewController.getPickedLevelIdentifier(), audioLoadHelper);
-            gameView = new GameView(this, levelModel);
-            gameView.setVisible(true);
+    private boolean resetGame(String source) {
+        if (!"restart".equals(source)) {
+            gameView.dispose();
+            return true;
         }
+
+        try {
+            levelModel = new LevelModel(navigationBetweenViewController.getPickedLevelIdentifier(), audioLoadHelper);
+        } catch (LevelLoadException e) {
+            ErrorReporter.report("The level could not be restarted", e);
+            return false;
+        }
+        gameView.dispose();
+        gameView = new GameView(this, levelModel);
+        gameView.setVisible(true);
+        return true;
     }
 
     /**

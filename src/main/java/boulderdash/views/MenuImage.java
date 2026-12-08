@@ -1,5 +1,7 @@
 package boulderdash.views;
 
+import java.util.Objects;
+import java.io.UncheckedIOException;
 import org.jetbrains.annotations.NotNull;
 
 import javax.imageio.ImageIO;
@@ -16,11 +18,13 @@ public class MenuImage extends JPanel { // TODO use composition instead and inli
     private BufferedImage imageFile;
 
     public MenuImage() {
-        try {
-            InputStream imagePath = MenuImage.class.getResourceAsStream("/drawable/app/menu_actual.jpg"); // TODO replace with constant
-            imageFile = ImageIO.read(imagePath);
+        String path = "/drawable/app/menu_actual.jpg"; // TODO replace with constant
+
+        try (InputStream inputStream = MenuImage.class.getResourceAsStream(path)) {
+            Objects.requireNonNull(inputStream, "Image not found > " + path);
+            imageFile = Objects.requireNonNull(ImageIO.read(inputStream), "Not an image > " + path);
         } catch (IOException e) {
-            e.printStackTrace(); // TODO rethrow exception
+            throw new UncheckedIOException("Image could not be read > " + path, e);
         }
     }
 

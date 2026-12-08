@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LevelModelEditorTest {
 
     private static LevelModel newEditorLevel() {
-        return new LevelModel((AudioLoadHelper) null);
+        return new LevelModel(null);
     }
 
     private static int countSprites(LevelModel level, String spriteName) {
@@ -118,11 +118,11 @@ class LevelModelEditorTest {
     }
 
     @Test
-    void triggerBlockChangeWithUnknownNameLeavesGridUnchanged() {
+    void triggerBlockChangeWithUnknownNameFailsAndLeavesGridUnchanged() {
         LevelModel level = newEditorLevel();
         DisplayableElementModel before = level.getGroundLevelModel()[1][1];
 
-        level.triggerBlockChange("unicorn");
+        assertThrows(IllegalStateException.class, () -> level.triggerBlockChange("unicorn"));
 
         assertSame(before, level.getGroundLevelModel()[1][1]);
     }

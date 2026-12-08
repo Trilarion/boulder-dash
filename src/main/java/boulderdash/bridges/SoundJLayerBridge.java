@@ -10,6 +10,7 @@ import java.io.InputStream;
  * Sound bridge to the JLayer library.
  */
 public class SoundJLayerBridge extends PlaybackListener implements Runnable {
+    private static final System.Logger LOGGER = System.getLogger(SoundJLayerBridge.class.getName());
     private final InputStream inputStream;
     private static final long STOP_TIMEOUT_MILLIS = 1000;
 
@@ -34,7 +35,8 @@ public class SoundJLayerBridge extends PlaybackListener implements Runnable {
             playerThread = new Thread(this, "AudioPlayerThread");
             playerThread.start();
         } catch (Exception ex) {
-            ex.printStackTrace(); // TODO rethrow exception
+            // sound is not essential, the game goes on without it
+            LOGGER.log(System.Logger.Level.WARNING, "Sound could not be started", ex);
         }
     }
 
@@ -69,7 +71,7 @@ public class SoundJLayerBridge extends PlaybackListener implements Runnable {
         } catch (Exception ex) {
             // closing the player from stop() can make the decoder fail mid-frame; that is expected
             if (!stopRequested) {
-                ex.printStackTrace(); // TODO rethrow exception
+                LOGGER.log(System.Logger.Level.WARNING, "Sound playback failed", ex);
             }
         }
     }

@@ -1,5 +1,6 @@
 package boulderdash.helpers;
 
+import java.nio.file.DirectoryIteratorException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,7 +25,7 @@ import java.util.regex.Pattern;
  * <p>
  * A level identifier is the number part of the file name, e.g. {@code "01"} for {@code level01.xml}.
  */
-public final class LevelStore {
+public record LevelStore(Path userLevelDirectory) {
     /**
      * System property that overrides the user level directory.
      */
@@ -33,8 +34,6 @@ public final class LevelStore {
     private static final List<String> BUNDLED_LEVEL_IDS = List.of("01", "02", "03", "04", "05");
     private static final Pattern LEVEL_ID = Pattern.compile("[0-9]+");
     private static final Pattern LEVEL_FILE_NAME = Pattern.compile("level([0-9]+)\\.xml");
-
-    private final Path userLevelDirectory;
 
     /**
      * @param userLevelDirectory Directory where user levels are read from and saved to
@@ -69,7 +68,8 @@ public final class LevelStore {
         return "level" + levelId + ".xml";
     }
 
-    public @NotNull Path getUserLevelDirectory() {
+    @Override
+    public @NotNull Path userLevelDirectory() {
         return userLevelDirectory;
     }
 
@@ -114,17 +114,23 @@ public final class LevelStore {
     }
 
     /**
-     * Lists all available levels, bundled and user saved, in ascending order
+     * Lists the levels that ship with the game, in ascending order
      *
      * @return Level identifiers
      */
-    public @NotNull List<String> listLevelIds() {
+    public @NotNull List<String> listBundledLevelIds() {
+        return BUNDLED_LEVEL_IDS.stream().filter(this::isBundled).toList();
+    }
+
+    /**
+     * Lists all available levels, bundled and user saved, in ascending order
+     *
+     * @return Level identifiers
+     * @throws IOException if the user level directory cannot be read
+     */
+    public @NotNull List<String> listLevelIds() throws IOException {
         SortedSet<String> ids = new TreeSet<>(LevelStore::compareIds);
-        for (String id : BUNDLED_LEVEL_IDS) {
-            if (isBundled(id)) {
-                ids.add(id);
-            }
-        }
+        ids.addAll(listBundledLevelIds());
 
         if (Files.isDirectory(userLevelDirectory)) {
             try (DirectoryStream<Path> files = Files.newDirectoryStream(userLevelDirectory, "level*.xml")) {
@@ -134,8 +140,8 @@ public final class LevelStore {
                         ids.add(matcher.group(1));
                     }
                 }
-            } catch (IOException e) {
-                e.printStackTrace(); // TODO rethrow exception
+            } catch (DirectoryIteratorException e) {
+                throw e.getCause();
             }
         }
 
@@ -146,8 +152,9 @@ public final class LevelStore {
      * Finds an identifier that is not used by any bundled or user level
      *
      * @return New level identifier, at least two digits
+     * @throws IOException if the user level directory cannot be read, as a free identifier is then unknown
      */
-    public @NotNull String nextFreeLevelId() {
+    public @NotNull String nextFreeLevelId() throws IOException {
         int highest = 0;
         for (String id : listLevelIds()) {
             highest = Math.max(highest, Integer.parseInt(id));

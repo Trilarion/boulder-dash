@@ -1,5 +1,6 @@
 package boulderdash.helpers;
 
+import boulderdash.exceptions.LevelLoadException;
 import boulderdash.exceptions.UnknownModelException;
 import boulderdash.models.DisplayableElementModel;
 import boulderdash.models.RockfordModel;
@@ -53,7 +54,7 @@ public class LevelLoadHelper {
     /**
      * @param levelId Level identifier
      */
-    public LevelLoadHelper(String levelId) {
+    public LevelLoadHelper(String levelId) throws LevelLoadException {
         this(LevelStore.getDefault(), levelId);
     }
 
@@ -61,7 +62,7 @@ public class LevelLoadHelper {
      * @param levelStore Level store to load from
      * @param levelId    Level identifier
      */
-    public LevelLoadHelper(@NotNull LevelStore levelStore, String levelId) {
+    public LevelLoadHelper(@NotNull LevelStore levelStore, String levelId) throws LevelLoadException {
         this.levelId = levelId;
         diamondsToCatch = 0;
 
@@ -74,21 +75,20 @@ public class LevelLoadHelper {
     /**
      * Loads the level data into instance data space
      */
-    private void loadLevelData(@NotNull LevelStore levelStore) {
+    private void loadLevelData(@NotNull LevelStore levelStore) throws LevelLoadException {
         xpathBuilder = XPathFactory.newInstance().newXPath();
 
         try (InputStream levelData = levelStore.openLevel(levelId)) {
             if (levelData == null) {
-                throw new IllegalArgumentException("Level not found > " + levelId); // TODO checked exception
+                throw new LevelLoadException("Level not found > " + levelId);
             }
 
             // Parse & process level data
             parseLevelData(levelData);
-        } catch (IOException e) {
-            e.printStackTrace(); // TODO rethrow exception
-            return;
+            processLevelData();
+        } catch (IOException | SAXException | UnknownModelException | NumberFormatException | IndexOutOfBoundsException e) {
+            throw new LevelLoadException("Level " + levelId + " could not be loaded", e);
         }
-        processLevelData();
     }
 
     /**
@@ -97,7 +97,7 @@ public class LevelLoadHelper {
      *
      * @param pathToLevelData FS path to the level data
      */
-    private void parseLevelData(InputStream pathToLevelData) {
+    private void parseLevelData(InputStream pathToLevelData) throws IOException, SAXException {
         DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
 
         try {
@@ -105,15 +105,15 @@ public class LevelLoadHelper {
 
             // Parse data in level file
             levelDOM = documentBuilder.parse(pathToLevelData);
-        } catch (ParserConfigurationException | SAXException | IOException e) {
-            e.printStackTrace(); // TODO rethrow exception
+        } catch (ParserConfigurationException e) {
+            throw new IllegalStateException("XML parser not available", e);
         }
     }
 
     /**
      * Processes the parsed level data
      */
-    private void processLevelData() {
+    private void processLevelData() throws UnknownModelException, LevelLoadException {
         // Parse elements from structure
         try {
             processNameElement();
@@ -121,7 +121,7 @@ public class LevelLoadHelper {
             processSizeElement();
             processGridElement();
         } catch (XPathExpressionException e) {
-            e.printStackTrace(); // TODO rethrow exception
+            throw new IllegalStateException("Invalid XPath expression", e);
         }
     }
 
@@ -144,7 +144,7 @@ public class LevelLoadHelper {
     /**
      * Processes the 'size' element
      */
-    private void processSizeElement() throws XPathExpressionException {
+    private void processSizeElement() throws XPathExpressionException, LevelLoadException {
         // Returns level width value
         widthSizeValue = Integer.parseInt(xpathBuilder.compile("/bd-level/size/width").evaluate(levelDOM));
         widthSizeValue += limitsWidth;
@@ -152,12 +152,16 @@ public class LevelLoadHelper {
         // Returns level height value
         heightSizeValue = Integer.parseInt(xpathBuilder.compile("/bd-level/size/height").evaluate(levelDOM));
         heightSizeValue += limitsHeight;
+
+        if (widthSizeValue <= limitsWidth || heightSizeValue <= limitsHeight) {
+            throw new LevelLoadException("Level " + levelId + " has an invalid size");
+        }
     }
 
     /**
      * Processes the 'grid' element
      */
-    private void processGridElement() throws XPathExpressionException {
+    private void processGridElement() throws XPathExpressionException, UnknownModelException {
         // Initialize the grid
         groundGrid = new DisplayableElementModel[widthSizeValue][heightSizeValue];
 
@@ -207,11 +211,7 @@ public class LevelLoadHelper {
                                 int pX = rowIndex + limitsOffsetWidth;
                                 int pY = lineIndex + limitsOffsetHeight;
 
-                                try {
-                                    groundGrid[pX][pY] = constructGridElement(currentSpriteName, pX, pY, currentSpriteConvertible);
-                                } catch (UnknownModelException e) {
-                                    e.printStackTrace(); // TODO rethrow exception
-                                }
+                                groundGrid[pX][pY] = constructGridElement(currentSpriteName, pX, pY, currentSpriteConvertible);
                             }
                         }
                     }

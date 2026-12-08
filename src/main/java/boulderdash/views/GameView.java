@@ -1,5 +1,6 @@
 package boulderdash.views;
 
+import java.util.Objects;
 import boulderdash.controllers.GameController;
 import boulderdash.models.LevelModel;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +30,7 @@ public class GameView extends JFrame {
         // App parameters
         setTitle("Boulder Dash | Game");
 
-        Image appIcon = Toolkit.getDefaultToolkit().getImage("./res/app/app_icon.png"); // TODO replace with constant
+        Image appIcon = Toolkit.getDefaultToolkit().getImage(Objects.requireNonNull(GameView.class.getResource("/drawable/app/app_icon.png"))); // TODO replace with constant
         setIconImage(appIcon);
 
         // view layout

@@ -1,5 +1,8 @@
 package boulderdash.models;
 
+import java.util.Objects;
+import java.io.UncheckedIOException;
+import java.io.InputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -178,16 +181,15 @@ public abstract class DisplayableElementModel {
      * @param spriteName Sprite name
      * @return Sprite object
      */
-    public @Nullable BufferedImage loadSprite(String spriteName) {
-        BufferedImage sprite = null;
+    public @NotNull BufferedImage loadSprite(String spriteName) {
+        String path = "/drawable/field/" + spriteName + ".gif";
 
-        try {
-            sprite = ImageIO.read(DisplayableElementModel.class.getResourceAsStream("/drawable/field/" + spriteName + ".gif"));
+        try (InputStream inputStream = DisplayableElementModel.class.getResourceAsStream(path)) {
+            Objects.requireNonNull(inputStream, "Image not found > " + path);
+            sprite = Objects.requireNonNull(ImageIO.read(inputStream), "Not an image > " + path);
         } catch (IOException e) {
-            e.printStackTrace(); // TODO rethrow exception
+            throw new UncheckedIOException("Image could not be read > " + path, e);
         }
-
-        this.sprite = sprite;
 
         return sprite;
     }

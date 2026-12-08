@@ -16,7 +16,10 @@ public class ModelConvertHelper {
      * @return Model associated to given sprite name
      */
     public static @NotNull DisplayableElementModel toModel(@NotNull String spriteName, boolean isConvertible) throws UnknownModelException {
-        DisplayableElementModel element = switch (spriteName) { // TODO this is a mapping from String to Model (can be done better?)
+
+        // Instantiates the sprite element matching the given sprite name
+
+        return switch (spriteName) { // TODO this is a mapping from String to Model (can be done better?)
             case "black", "Black" -> new EmptyModel();
             case "boulder", "Boulder" -> new BoulderModel(isConvertible);
             case "brickwall", "Brick Wall" -> new BrickWallModel();
@@ -28,10 +31,6 @@ public class ModelConvertHelper {
             case "expandingwall", "Expanding Wall" -> new ExpandingWallModel();
             default -> throw new UnknownModelException("Unknown model element > " + spriteName);
         };
-
-        // Instantiates the sprite element matching the given sprite name
-
-        return element;
     }
 
 }

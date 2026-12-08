@@ -15,14 +15,14 @@ class LevelLoadHelperTest {
 
     @ParameterizedTest
     @CsvSource({"01, 3", "02, 7", "03, 8", "04, 10", "05, 18"})
-    void countsDiamondsInBundledLevels(String levelId, int expectedDiamonds) {
+    void countsDiamondsInBundledLevels(String levelId, int expectedDiamonds) throws Exception {
         LevelLoadHelper level = new LevelLoadHelper(levelId);
 
         assertEquals(expectedDiamonds, level.getDiamondsToCatch());
     }
 
     @Test
-    void sizeIncludesBorder() {
+    void sizeIncludesBorder() throws Exception {
         LevelLoadHelper level = new LevelLoadHelper("01");
 
         // level01.xml declares 25x25, the loader adds a one-cell border on each side
@@ -34,7 +34,7 @@ class LevelLoadHelperTest {
     }
 
     @Test
-    void locatesRockfordInTheGrid() {
+    void locatesRockfordInTheGrid() throws Exception {
         LevelLoadHelper level = new LevelLoadHelper("01");
 
         RockfordModel rockford = level.getRockfordInstance();
@@ -43,7 +43,7 @@ class LevelLoadHelperTest {
     }
 
     @Test
-    void bundledLevelsHaveNameButNoDates() {
+    void bundledLevelsHaveNameButNoDates() throws Exception {
         LevelLoadHelper level = new LevelLoadHelper("01");
 
         assertEquals("01", level.getLevelId());
@@ -53,7 +53,7 @@ class LevelLoadHelperTest {
     }
 
     @Test
-    void readsIsoDates() {
+    void readsIsoDates() throws Exception {
         // test resource: src/test/resources/levels/level90.xml
         LevelLoadHelper level = new LevelLoadHelper("90");
 
@@ -64,7 +64,7 @@ class LevelLoadHelperTest {
     }
 
     @Test
-    void readsLegacyDatesAndTreatsPlaceholderAsUnknown() {
+    void readsLegacyDatesAndTreatsPlaceholderAsUnknown() throws Exception {
         // test resource: src/test/resources/levels/level91.xml
         LevelLoadHelper level = new LevelLoadHelper("91");
 

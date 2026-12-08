@@ -1,5 +1,8 @@
 package boulderdash.views;
 
+import java.util.Objects;
+import boulderdash.helpers.ErrorReporter;
+import boulderdash.exceptions.LevelLoadException;
 import boulderdash.controllers.LevelEditorController;
 import boulderdash.controllers.NavigationBetweenViewController;
 import boulderdash.helpers.LevelSelectorHelper;
@@ -18,6 +21,8 @@ public class LevelEditorView extends JFrame {
     private final @NotNull LevelEditorGroundView fieldPanel;
     private final MenuLevelSelector menuLevelSelector;
     private @Nullable String selectedLevel;
+    // level picked in the selector that could not be loaded, the editor still shows the previous one
+    private @Nullable String unloadableLevel;
     private LevelEditorController levelEditorController;
     private LevelModel levelModel;
 
@@ -37,7 +42,7 @@ public class LevelEditorView extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle("Boulder Dash | Level Editor");
 
-        Image appIcon = Toolkit.getDefaultToolkit().getImage("./res/app/app_icon.png"); // TODO replace with constant
+        Image appIcon = Toolkit.getDefaultToolkit().getImage(Objects.requireNonNull(LevelEditorView.class.getResource("/drawable/app/app_icon.png"))); // TODO replace with constant
         setIconImage(appIcon);
         // Creates the view layout
         // List of levels
@@ -118,13 +123,19 @@ public class LevelEditorView extends JFrame {
      * Change opened level
      *
      * @param selectedLevelValue Selected level value
+     * @return False if the level could not be loaded, the current one then stays open
      */
-    public void openedLevelChange(@Nullable String selectedLevelValue) {
+    public boolean openedLevelChange(@Nullable String selectedLevelValue) {
         LevelModel pickedLevelModel;
 
         if (selectedLevelValue != null && !selectedLevelValue.isEmpty()) {
             // Load existing model
-            pickedLevelModel = new LevelModel(selectedLevelValue, nav.getAudioLoadHelper(), "editor");
+            try {
+                pickedLevelModel = new LevelModel(selectedLevelValue, nav.getAudioLoadHelper(), "editor");
+            } catch (LevelLoadException e) {
+                ErrorReporter.report("The level could not be opened", e);
+                return false;
+            }
         } else {
             // New blank model for editor
             pickedLevelModel = new LevelModel(nav.getAudioLoadHelper());
@@ -145,6 +156,7 @@ public class LevelEditorView extends JFrame {
 
         levelEditorController.getLevelEditorView().menuLevelSelector.setChoiceValue(selectedLevelValue);
         levelEditorController.getLevelEditorView().menuLevelSelector.setSelectedValue(selectedLevelValue);
+        return true;
     }
 
     /**
@@ -155,12 +167,26 @@ public class LevelEditorView extends JFrame {
     public void menuLevelSelectorChanged(@NotNull MenuLevelSelector changedSelector) {
         String selectedLevelValue = changedSelector.getChoiceValue();
 
+        unloadableLevel = null;
+
         // Value didn't change?
         if (selectedLevelValue.equals(selectedLevel)) {
             return;
         }
 
-        openedLevelChange(selectedLevelValue);
+        if (!openedLevelChange(selectedLevelValue)) {
+            unloadableLevel = selectedLevelValue;
+        }
+    }
+
+    /**
+     * Gets the level that the delete action applies to. This is the opened level, or the one picked in
+     * the selector if it could not be loaded, as it could not be removed otherwise.
+     *
+     * @return Level to delete, null for a level that was never saved
+     */
+    public @Nullable String getLevelToDelete() {
+        return unloadableLevel != null ? unloadableLevel : selectedLevel;
     }
 
     /**
