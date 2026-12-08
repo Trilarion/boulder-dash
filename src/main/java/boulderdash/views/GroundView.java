@@ -1,5 +1,6 @@
 package boulderdash.views;
 
+import boulderdash.Options;
 import boulderdash.models.LevelModel;
 import boulderdash.ui.UIHelper;
 import boulderdash.utils.Observer;
@@ -43,10 +44,10 @@ public abstract class GroundView extends JPanel implements Observer<String> {
          */
 
         // Draw items
-        if ("game".equals(levelModel.getMode())) {
+        if (levelModel.getMode() == LevelModel.Mode.GAME) {
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
-                    g.drawImage(levelModel.getImage(x, y), (x * 16), (y * 16), this); // TODO replace constant (16) with Options
+                    g.drawImage(levelModel.getImage(x, y), (x * Options.SPRITE_SIZE_X), (y * Options.SPRITE_SIZE_Y), this);
                 }
             }
 
@@ -60,14 +61,14 @@ public abstract class GroundView extends JPanel implements Observer<String> {
         } else {
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
-                    g.drawImage(levelModel.getImage(x, y), (x * 16), (y * 16), this);
+                    g.drawImage(levelModel.getImage(x, y), (x * Options.SPRITE_SIZE_X), (y * Options.SPRITE_SIZE_Y), this);
                 }
             }
             if (levelModel.getShowCursor()) {
                 g.drawImage(
                         levelModel.getCursorImage(),
-                        ((levelModel.getCursorXPosition() + 1) * 16),
-                        ((levelModel.getCursorYPosition() + 1) * 16),
+                        ((levelModel.getCursorXPosition() + Options.BORDER_SIZE) * Options.SPRITE_SIZE_X),
+                        ((levelModel.getCursorYPosition() + Options.BORDER_SIZE) * Options.SPRITE_SIZE_Y),
                         this
                 );
             }

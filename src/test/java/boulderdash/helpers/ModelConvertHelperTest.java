@@ -50,6 +50,6 @@ class ModelConvertHelperTest {
         assertTrue(diamond.isDestructible());
         assertTrue(diamond.isMoving());
         assertEquals("diamond", diamond.getSpriteName());
-        assertEquals("coin", diamond.getCollideSound());
+        assertEquals(Sound.COIN, diamond.getCollideSound());
     }
 }

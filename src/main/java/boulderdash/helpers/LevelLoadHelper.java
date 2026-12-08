@@ -1,5 +1,6 @@
 package boulderdash.helpers;
 
+import boulderdash.Options;
 import boulderdash.exceptions.LevelLoadException;
 import boulderdash.exceptions.UnknownModelException;
 import boulderdash.models.DisplayableElementModel;
@@ -30,10 +31,9 @@ import java.util.Optional;
  * to be used as a data factory from level model classes
  */
 public class LevelLoadHelper {
-    private static final int limitsWidth = 2;
-    private static final int limitsHeight = 2;
-    private static final int limitsOffsetWidth = 1;
-    private static final int limitsOffsetHeight = 1;
+    private static final String ROOT_PATH = "/" + LevelFormat.ROOT + "/";
+    private static final String GRID_LINE_PATH = ROOT_PATH + LevelFormat.GRID
+            + "[@" + LevelFormat.STATE + "='" + LevelFormat.INITIAL_STATE + "']/" + LevelFormat.LINE;
     private String levelId;
     private Document levelDOM;
     private XPath xpathBuilder;
@@ -130,15 +130,15 @@ public class LevelLoadHelper {
      */
     private void processNameElement() throws XPathExpressionException {
         // Returns level name value
-        nameValue = xpathBuilder.compile("/bd-level/name").evaluate(levelDOM);
+        nameValue = xpathBuilder.compile(ROOT_PATH + LevelFormat.NAME).evaluate(levelDOM);
     }
 
     /**
      * Processes the optional 'date' element. Missing or invalid dates are treated as unknown.
      */
     private void processDateElement() throws XPathExpressionException {
-        dateCreatedValue = LevelDateHelper.parse(xpathBuilder.compile("/bd-level/date/created").evaluate(levelDOM)).orElse(null);
-        dateModifiedValue = LevelDateHelper.parse(xpathBuilder.compile("/bd-level/date/modified").evaluate(levelDOM)).orElse(null);
+        dateCreatedValue = LevelDateHelper.parse(xpathBuilder.compile(ROOT_PATH + LevelFormat.DATE + "/" + LevelFormat.CREATED).evaluate(levelDOM)).orElse(null);
+        dateModifiedValue = LevelDateHelper.parse(xpathBuilder.compile(ROOT_PATH + LevelFormat.DATE + "/" + LevelFormat.MODIFIED).evaluate(levelDOM)).orElse(null);
     }
 
     /**
@@ -146,14 +146,14 @@ public class LevelLoadHelper {
      */
     private void processSizeElement() throws XPathExpressionException, LevelLoadException {
         // Returns level width value
-        widthSizeValue = Integer.parseInt(xpathBuilder.compile("/bd-level/size/width").evaluate(levelDOM));
-        widthSizeValue += limitsWidth;
+        widthSizeValue = Integer.parseInt(xpathBuilder.compile(ROOT_PATH + LevelFormat.SIZE + "/" + LevelFormat.WIDTH).evaluate(levelDOM));
+        widthSizeValue += 2 * Options.BORDER_SIZE;
 
         // Returns level height value
-        heightSizeValue = Integer.parseInt(xpathBuilder.compile("/bd-level/size/height").evaluate(levelDOM));
-        heightSizeValue += limitsHeight;
+        heightSizeValue = Integer.parseInt(xpathBuilder.compile(ROOT_PATH + LevelFormat.SIZE + "/" + LevelFormat.HEIGHT).evaluate(levelDOM));
+        heightSizeValue += 2 * Options.BORDER_SIZE;
 
-        if (widthSizeValue <= limitsWidth || heightSizeValue <= limitsHeight) {
+        if (widthSizeValue <= 2 * Options.BORDER_SIZE || heightSizeValue <= 2 * Options.BORDER_SIZE) {
             throw new LevelLoadException("Level " + levelId + " has an invalid size");
         }
     }
@@ -166,7 +166,7 @@ public class LevelLoadHelper {
         groundGrid = new DisplayableElementModel[widthSizeValue][heightSizeValue];
 
         // Populate the grid
-        NodeList lineNode = (NodeList) xpathBuilder.compile("/bd-level/grid[@state='initial']/line").evaluate(levelDOM, XPathConstants.NODESET);
+        NodeList lineNode = (NodeList) xpathBuilder.compile(GRID_LINE_PATH).evaluate(levelDOM, XPathConstants.NODESET);
 
         // Parse lines
         for (int y = 0; y < lineNode.getLength(); y++) {
@@ -175,7 +175,7 @@ public class LevelLoadHelper {
             // Current line
             if (currentLineNode.getNodeType() == Node.ELEMENT_NODE) {
                 Element currentLineElement = (Element) currentLineNode;
-                int lineIndex = Integer.parseInt(currentLineElement.getAttribute("index"));
+                int lineIndex = Integer.parseInt(currentLineElement.getAttribute(LevelFormat.INDEX));
 
                 NodeList rowNode = currentLineNode.getChildNodes();
 
@@ -185,17 +185,17 @@ public class LevelLoadHelper {
                     // Current row
                     if (currentRowNode.getNodeType() == Node.ELEMENT_NODE) {
                         Element currentRowElement = (Element) currentRowNode;
-                        int rowIndex = Integer.parseInt(currentRowElement.getAttribute("index"));
+                        int rowIndex = Integer.parseInt(currentRowElement.getAttribute(LevelFormat.INDEX));
 
-                        NodeList spriteNode = currentRowElement.getElementsByTagName("sprite");
+                        NodeList spriteNode = currentRowElement.getElementsByTagName(LevelFormat.SPRITE);
 
                         if (spriteNode.getLength() > 0) {
                             Node currentSpriteNode = spriteNode.item(0);
 
                             if (currentSpriteNode.getNodeType() == Node.ELEMENT_NODE) {
                                 Element currentSpriteElement = (Element) currentSpriteNode;
-                                String currentSpriteName = currentSpriteElement.getAttribute("name");
-                                String currentSpriteConvertibleValue = currentSpriteElement.getAttribute("convertible");
+                                String currentSpriteName = currentSpriteElement.getAttribute(LevelFormat.SPRITE_NAME);
+                                String currentSpriteConvertibleValue = currentSpriteElement.getAttribute(LevelFormat.CONVERTIBLE);
                                 boolean currentSpriteConvertible = false;
 
                                 // No name? Continue.
@@ -203,13 +203,13 @@ public class LevelLoadHelper {
                                     continue;
                                 }
 
-                                if ("1".equals(currentSpriteConvertibleValue)) {
+                                if (LevelFormat.CONVERTIBLE_YES.equals(currentSpriteConvertibleValue)) {
                                     currentSpriteConvertible = true;
                                 }
 
                                 // Process positions
-                                int pX = rowIndex + limitsOffsetWidth;
-                                int pY = lineIndex + limitsOffsetHeight;
+                                int pX = rowIndex + Options.BORDER_SIZE;
+                                int pY = lineIndex + Options.BORDER_SIZE;
 
                                 groundGrid[pX][pY] = constructGridElement(currentSpriteName, pX, pY, currentSpriteConvertible);
                             }
@@ -231,15 +231,18 @@ public class LevelLoadHelper {
         DisplayableElementModel element = ModelConvertHelper.toModel(spriteName, convertible);
 
         // Custom actions?
-        switch (spriteName) {
-            case "diamond":
+        switch (element.getType()) {
+            case DIAMOND:
                 diamondsToCatch += 1;
                 break;
 
-            case "rockford":
+            case ROCKFORD:
                 rockfordPositionX = rowIndex;
                 rockfordPositionY = lineIndex;
                 rockfordInstance = (RockfordModel) element;
+                break;
+
+            default:
                 break;
         }
 

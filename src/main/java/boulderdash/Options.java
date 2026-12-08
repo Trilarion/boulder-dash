@@ -12,11 +12,53 @@ public final class Options {
     public static final int SPRITE_SIZE_Y = 16;
 
     /**
-     * Animation speed (ms)
+     * Width of the steel wall around every level, in cells. Level files do not contain it.
      */
-    public static final int DELAY = 25;
+    public static final int BORDER_SIZE = 1;
+
+    /**
+     * Width and height of a level created in the editor, without the border
+     */
+    public static final int EDITOR_LEVEL_SIZE = 25;
+
+    /**
+     * Number of diamonds a level needs at least
+     */
+    public static final int MIN_DIAMONDS = 3;
+
+    /**
+     * Pause between two rounds of the sprite animation (ms)
+     */
+    public static final int ANIMATION_DELAY_MILLIS = 25;
+
+    /**
+     * Pause between two rounds of falling and expanding elements (ms)
+     */
+    public static final int PHYSICS_DELAY_MILLIS = 250;
+
+    /**
+     * Pause between two moves of Rockford (ms)
+     */
+    public static final int ROCKFORD_DELAY_MILLIS = 100;
+
+    /**
+     * Time one animation frame is shown (ms)
+     */
+    public static final int FRAME_DURATION_MILLIS = 100;
+
+    /**
+     * Position and size of the main windows
+     */
+    public static final int WINDOW_X = 100;
+    public static final int WINDOW_Y = 100;
+    public static final int WINDOW_WIDTH = 432;
+    public static final int WINDOW_HEIGHT = 536;
+
+    /**
+     * Start of every window title
+     */
+    public static final String TITLE_PREFIX = "Boulder Dash | ";
 
     private Options() {
     }
 }
-

@@ -1,6 +1,6 @@
 package boulderdash.views;
 
-import java.util.Objects;
+import boulderdash.Options;
 import boulderdash.helpers.ErrorReporter;
 import boulderdash.exceptions.LevelLoadException;
 import boulderdash.controllers.LevelEditorController;
@@ -17,6 +17,8 @@ import java.awt.*;
  * Specifies the level editor view.
  */
 public class LevelEditorView extends JFrame {
+    private static final int WIDTH_PIXELS = 984;
+    private static final int HEIGHT_PIXELS = 454;
     private final NavigationBetweenViewController nav;
     private final @NotNull LevelEditorGroundView fieldPanel;
     private final MenuLevelSelector menuLevelSelector;
@@ -37,13 +39,12 @@ public class LevelEditorView extends JFrame {
         setFocusable(true);
         setVisible(false);
         setResizable(false);
-        setSize(984, 454); // TODO replace with constant
+        setSize(WIDTH_PIXELS, HEIGHT_PIXELS);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setTitle("Boulder Dash | Level Editor");
+        setTitle(Options.TITLE_PREFIX + "Level Editor");
 
-        Image appIcon = Toolkit.getDefaultToolkit().getImage(Objects.requireNonNull(LevelEditorView.class.getResource("/drawable/app/app_icon.png"))); // TODO replace with constant
-        setIconImage(appIcon);
+        setIconImage(AppIcon.load());
         // Creates the view layout
         // List of levels
         LevelSelectorHelper levelSelectorHelper = new LevelSelectorHelper(this);
@@ -58,11 +59,11 @@ public class LevelEditorView extends JFrame {
 
         // Add actions
         actionsComponent.add(menuLevelSelector);
-        actionsComponent.add(createButton("save", "Save"));
-        actionsComponent.add(createButton("delete", "Delete"));
-        actionsComponent.add(createButton("new", "New level"));
-        actionsComponent.add(createButton("menu", "Menu"));
-        actionsComponent.add(createButton("help", "Help"));
+        actionsComponent.add(createButton(LevelEditorController.SAVE_COMMAND, "Save"));
+        actionsComponent.add(createButton(LevelEditorController.DELETE_COMMAND, "Delete"));
+        actionsComponent.add(createButton(LevelEditorController.NEW_COMMAND, "New level"));
+        actionsComponent.add(createButton(LevelEditorController.MENU_COMMAND, "Menu"));
+        actionsComponent.add(createButton(LevelEditorController.HELP_COMMAND, "Help"));
 
         // Add select panel subcomponents
         selectPanel.setLayout(new BoxLayout(selectPanel, BoxLayout.Y_AXIS));
@@ -131,7 +132,7 @@ public class LevelEditorView extends JFrame {
         if (selectedLevelValue != null && !selectedLevelValue.isEmpty()) {
             // Load existing model
             try {
-                pickedLevelModel = new LevelModel(selectedLevelValue, nav.getAudioLoadHelper(), "editor");
+                pickedLevelModel = new LevelModel(selectedLevelValue, nav.getAudioLoadHelper(), LevelModel.Mode.EDITOR);
             } catch (LevelLoadException e) {
                 ErrorReporter.report("The level could not be opened", e);
                 return false;
@@ -142,7 +143,7 @@ public class LevelEditorView extends JFrame {
         }
 
         pickedLevelModel.setShowCursor(true);
-        pickedLevelModel.setMode("editor");
+        pickedLevelModel.setMode(LevelModel.Mode.EDITOR);
         levelModel = pickedLevelModel;
 
         // Hide old view

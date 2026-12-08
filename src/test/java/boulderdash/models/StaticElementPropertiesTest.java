@@ -1,5 +1,6 @@
 package boulderdash.models;
 
+import boulderdash.helpers.Sound;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -16,15 +17,15 @@ class StaticElementPropertiesTest {
 
     static Stream<Arguments> elements() {
         return Stream.of(
-                Arguments.of(new BoulderModel(false), false, true, 2, "boulder", "die"),
-                Arguments.of(new DiamondModel(), true, true, 0, "diamond", "coin"),
+                Arguments.of(new BoulderModel(false), false, true, 2, "boulder", Sound.DIE),
+                Arguments.of(new DiamondModel(), true, true, 0, "diamond", Sound.COIN),
                 Arguments.of(new DoorModel(), false, false, 0, "door", null),
-                Arguments.of(new MagicWallModel(), false, false, 3, "magicwall", "touch"),
+                Arguments.of(new MagicWallModel(), false, false, 3, "magicwall", Sound.TOUCH),
                 Arguments.of(new ExpandingWallModel(), false, false, 10, "expandingwall", null),
                 Arguments.of(new CursorModel(), false, false, 0, "cursor", null),
                 Arguments.of(new EmptyModel(), false, false, 0, "black", null),
-                Arguments.of(new BrickWallModel(), true, false, 3, "brickwall", "touch"),
-                Arguments.of(new SteelWallModel(), false, false, 3, "steelwall", "touch"),
+                Arguments.of(new BrickWallModel(), true, false, 3, "brickwall", Sound.TOUCH),
+                Arguments.of(new SteelWallModel(), false, false, 3, "steelwall", Sound.TOUCH),
                 Arguments.of(new DirtModel(), true, false, 0, "dirt", null)
         );
     }
@@ -36,7 +37,7 @@ class StaticElementPropertiesTest {
                                             boolean moving,
                                             int priority,
                                             String spriteName,
-                                            String collideSound) {
+                                            Sound collideSound) {
         assertEquals(destructible, element.isDestructible());
         assertEquals(moving, element.isMoving());
         assertEquals(priority, element.getPriority());
@@ -51,7 +52,7 @@ class StaticElementPropertiesTest {
                                   boolean moving,
                                   int priority,
                                   String spriteName,
-                                  String collideSound) {
+                                  Sound collideSound) {
         assertNotNull(element.getSprite());
     }
 

@@ -1,6 +1,6 @@
 package boulderdash.views;
 
-import java.util.Objects;
+import boulderdash.Options;
 import boulderdash.controllers.GameController;
 import boulderdash.models.LevelModel;
 import org.jetbrains.annotations.NotNull;
@@ -25,13 +25,12 @@ public class GameView extends JFrame {
 
         // UI parameters
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setBounds(100, 100, 432, 536);
+        setBounds(Options.WINDOW_X, Options.WINDOW_Y, Options.WINDOW_WIDTH, Options.WINDOW_HEIGHT);
 
         // App parameters
-        setTitle("Boulder Dash | Game");
+        setTitle(Options.TITLE_PREFIX + "Game");
 
-        Image appIcon = Toolkit.getDefaultToolkit().getImage(Objects.requireNonNull(GameView.class.getResource("/drawable/app/app_icon.png"))); // TODO replace with constant
-        setIconImage(appIcon);
+        setIconImage(AppIcon.load());
 
         // view layout
         gameGroundView = new GameGroundView(gameController, levelModel);
@@ -43,17 +42,17 @@ public class GameView extends JFrame {
         // Add some buttons on the informationPanel
         JButton button2 = new JButton("Restart");
         button2.addActionListener(gameController);
-        button2.setActionCommand("restart");
+        button2.setActionCommand(GameController.RESTART_COMMAND);
 
         actionPanel.add(button2);
         JButton button1 = new JButton("Pause");
         button1.addActionListener(gameController);
-        button1.setActionCommand("pause");
+        button1.setActionCommand(GameController.PAUSE_COMMAND);
 
         actionPanel.add(button1);
         JButton button = new JButton("Menu");
         button.addActionListener(gameController);
-        button.setActionCommand("menu");
+        button.setActionCommand(GameController.MENU_COMMAND);
 
         actionPanel.add(button);
 

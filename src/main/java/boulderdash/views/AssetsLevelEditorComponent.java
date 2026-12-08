@@ -1,12 +1,12 @@
 package boulderdash.views;
 
+import boulderdash.models.ElementType;
 import org.jetbrains.annotations.NotNull;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -16,8 +16,9 @@ public class AssetsLevelEditorComponent extends JPanel implements ActionListener
     /**
      * Available choices
      */
-    private static final List<String> CHOICES = Arrays.asList(
-            "Boulder", "Diamond", "Dirt", "Brick Wall", "Expanding Wall", "Magic Wall", "Steel Wall", "Rockford"
+    private static final List<ElementType> CHOICES = List.of(
+            ElementType.BOULDER, ElementType.DIAMOND, ElementType.DIRT, ElementType.BRICK_WALL,
+            ElementType.EXPANDING_WALL, ElementType.MAGIC_WALL, ElementType.STEEL_WALL, ElementType.ROCKFORD
     );
     private final LevelEditorView levelEditorView;
 
@@ -31,7 +32,8 @@ public class AssetsLevelEditorComponent extends JPanel implements ActionListener
         ButtonGroup buttonGroup = new ButtonGroup();
         JPanel radioPanel = new JPanel(new GridLayout(0, 1));
 
-        for (String choice : CHOICES) {
+        for (ElementType type : CHOICES) {
+            String choice = type.label();
 
             // Create radio buttons from list
             JRadioButton curButton = new JRadioButton(choice);

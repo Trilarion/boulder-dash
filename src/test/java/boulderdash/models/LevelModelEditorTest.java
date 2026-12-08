@@ -36,7 +36,7 @@ class LevelModelEditorTest {
         LevelModel level = newEditorLevel();
         DisplayableElementModel[][] grid = level.getGroundLevelModel();
 
-        assertEquals("editor", level.getMode());
+        assertEquals(LevelModel.Mode.EDITOR, level.getMode());
         assertEquals(27, level.getSizeWidth());
         assertEquals(27, level.getSizeHeight());
         assertInstanceOf(SteelWallModel.class, grid[0][0]);

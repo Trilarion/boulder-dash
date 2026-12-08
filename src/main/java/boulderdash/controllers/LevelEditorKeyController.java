@@ -59,7 +59,7 @@ public class LevelEditorKeyController implements KeyListener {
                 levelModel.triggerBlockChange(levelEditorView.getPickedBlockValue());
                 break;
 
-            case 16:
+            case KeyEvent.VK_SHIFT:
                 capLocks = !capLocks;
                 break;
         }

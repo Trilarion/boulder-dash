@@ -1,5 +1,6 @@
 package boulderdash.controllers;
 
+import boulderdash.Options;
 import boulderdash.models.LevelModel;
 
 /**
@@ -35,7 +36,7 @@ public class RockfordUpdateController implements Runnable {
                 }
             }
             try {
-                Thread.sleep(100); // TODO is this best practice? what to do better than sleep(time)
+                Thread.sleep(Options.ROCKFORD_DELAY_MILLIS); // TODO is this best practice? what to do better than sleep(time)
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;

@@ -1,36 +1,35 @@
 package boulderdash.models;
 
+import boulderdash.helpers.Sound;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents the boulders.
  */
 public class BoulderModel extends DisplayableElementModel {
-    private static final @NotNull String spriteName;
     private static final boolean isDestructible;
     private static final boolean canMove;
     private static final boolean impactExplosive;
     private static final boolean animate;
     private static final int priority;
-    private static final @NotNull String collideSound;
+    private static final @NotNull Sound collideSound;
 
     /*
       Static dataset
       Specifies the physical parameters of the object
      */
-    static { // TODO maybe create Enums from it
-        spriteName = "boulder";
+    static {
         isDestructible = false;
         canMove = true;
         impactExplosive = false;
         animate = true;
         priority = 2;
-        collideSound = "die";
+        collideSound = Sound.DIE;
     }
 
     public BoulderModel(boolean convertible) {
-        super(isDestructible, canMove, spriteName, priority, impactExplosive, animate, false, collideSound, convertible);
-        loadSprite(spriteName);
+        super(isDestructible, canMove, ElementType.BOULDER, priority, impactExplosive, animate, false, collideSound, convertible);
+        loadSprite(getSpriteName());
     }
 
 }

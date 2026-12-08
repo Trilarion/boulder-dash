@@ -15,16 +15,15 @@ import java.io.InputStream;
  * Specifies the menu image
  */
 public class MenuImage extends JPanel { // TODO use composition instead and inline
+    private static final String PATH = "/drawable/app/menu_actual.jpg";
     private BufferedImage imageFile;
 
     public MenuImage() {
-        String path = "/drawable/app/menu_actual.jpg"; // TODO replace with constant
-
-        try (InputStream inputStream = MenuImage.class.getResourceAsStream(path)) {
-            Objects.requireNonNull(inputStream, "Image not found > " + path);
-            imageFile = Objects.requireNonNull(ImageIO.read(inputStream), "Not an image > " + path);
+        try (InputStream inputStream = MenuImage.class.getResourceAsStream(PATH)) {
+            Objects.requireNonNull(inputStream, "Image not found > " + PATH);
+            imageFile = Objects.requireNonNull(ImageIO.read(inputStream), "Not an image > " + PATH);
         } catch (IOException e) {
-            throw new UncheckedIOException("Image could not be read > " + path, e);
+            throw new UncheckedIOException("Image could not be read > " + PATH, e);
         }
     }
 

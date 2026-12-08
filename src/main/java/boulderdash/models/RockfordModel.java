@@ -1,7 +1,7 @@
 package boulderdash.models;
 
+import boulderdash.helpers.Sound;
 import boulderdash.Options;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.awt.image.BufferedImage;
@@ -11,14 +11,19 @@ import java.util.ArrayList;
  * Represents the hero of the game.
  */
 public class RockfordModel extends DisplayableElementModel {
-    private static final @NotNull String spriteName;
+    private static final int FRAME_COUNT = 8;
+    // positions on the sprite sheet (pixels)
+    private static final int SHEET_MARGIN = 7;
+    private static final int BLINKING_ROW_Y = 79;
+    private static final int RUNNING_LEFT_ROW_Y = 103;
+    private static final int RUNNING_RIGHT_ROW_Y = 127;
     private static final boolean isDestructible;
     private static final boolean canMove;
     private static final boolean impactExplosive;
     private static final boolean animate;
     private static final int priority;
     private static final boolean falling;
-    private static final @Nullable String collideSound;
+    private static final @Nullable Sound collideSound;
 
     /**
      * Maps the sub images of the sprite file
@@ -33,7 +38,6 @@ public class RockfordModel extends DisplayableElementModel {
       Specifies the physical parameters of the object
      */
     static {
-        spriteName = "rockford";
         isDestructible = true;
         canMove = true;
         impactExplosive = true;
@@ -62,9 +66,9 @@ public class RockfordModel extends DisplayableElementModel {
 
 
     public RockfordModel() {
-        super(isDestructible, canMove, spriteName, priority, impactExplosive, animate, falling, collideSound);
+        super(isDestructible, canMove, ElementType.ROCKFORD, priority, impactExplosive, animate, falling, collideSound);
         // Speed of the animation of the sprite
-        setSpeed(100);
+        setSpeed(Options.FRAME_DURATION_MILLIS);
         // Init the sprites in arrays
 
         // Initializes all sprites from the main image
@@ -75,22 +79,22 @@ public class RockfordModel extends DisplayableElementModel {
         framesRunningUpOrDown = new ArrayList<>();
 
         /* INIT SPRITE ARRAYS FOR ROCKFORD */
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < FRAME_COUNT; i++) {
             framesBlinking.add(
-                    grabSprite(loadSprite(spriteName), 7 + (24 * i), 79, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
+                    grabSprite(loadSprite(getSpriteName()), SHEET_MARGIN + (FRAME_SPACING * i), BLINKING_ROW_Y, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
             );
 
             framesRunningLeft.add(
-                    grabSprite(loadSprite(spriteName), 7 + (24 * i), 103, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
+                    grabSprite(loadSprite(getSpriteName()), SHEET_MARGIN + (FRAME_SPACING * i), RUNNING_LEFT_ROW_Y, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
             );
 
             framesRunningRight.add(
-                    grabSprite(loadSprite(spriteName), 7 + (24 * i), 127, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
+                    grabSprite(loadSprite(getSpriteName()), SHEET_MARGIN + (FRAME_SPACING * i), RUNNING_RIGHT_ROW_Y, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
             );
         }
 
         framesRunningUpOrDown.add(
-                grabSprite(loadSprite(spriteName), 7, 7, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
+                grabSprite(loadSprite(getSpriteName()), SHEET_MARGIN, SHEET_MARGIN, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
         );
         hasExploded = false;
     }

@@ -1,5 +1,6 @@
 package boulderdash.models;
 
+import boulderdash.helpers.Sound;
 import boulderdash.exceptions.LevelLoadException;
 import boulderdash.Options;
 import boulderdash.exceptions.LevelConstraintNotRespectedException;
@@ -20,6 +21,16 @@ import java.util.Objects;
  */
 public class LevelModel extends Observable<String> implements Runnable {
 
+    /**
+     * What a level model is used for
+     */
+    public enum Mode {
+        GAME, EDITOR
+    }
+
+    private static final int REFRESH_DELAY_MILLIS = 200;
+    private static final int EXPLOSION_DELAY_MILLIS = 50;
+
     private final AudioLoadHelper audioLoadHelper;
     private DisplayableElementModel[][] groundGrid;
     private int sizeWidth;
@@ -32,17 +43,20 @@ public class LevelModel extends Observable<String> implements Runnable {
     private RockfordModel rockford;
     private GameInformationModel gameInformationModel;
     private int rockfordPositionX, rockfordPositionY;
-    private boolean gameRunning;
+    // read by the game threads, set from the event thread
+    private volatile boolean gameRunning;
     private boolean gamePaused;
+    // a level has at most one exit door, see spawnExit()
+    private boolean exitSpawned;
     // Are we in editor or game mode ?
-    private String mode;
+    private Mode mode;
 
     /**
      * @param levelName       Level name
      * @param audioLoadHelper Audio load helper
      * @param mode            Instance mode
      */
-    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper, String mode) throws LevelLoadException {
+    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper, Mode mode) throws LevelLoadException {
         this.audioLoadHelper = audioLoadHelper;
         gamePaused = false;
         gameRunning = true;
@@ -59,7 +73,7 @@ public class LevelModel extends Observable<String> implements Runnable {
 
         createLimits();
 
-        if ("game".equals(this.mode)) {
+        if (this.mode == Mode.GAME) {
             initRockford();
             initThreadAnimator();
         }
@@ -70,7 +84,7 @@ public class LevelModel extends Observable<String> implements Runnable {
      * @param audioLoadHelper Audio load helper
      */
     public LevelModel(String levelName, AudioLoadHelper audioLoadHelper) throws LevelLoadException {
-        this(levelName, audioLoadHelper, "game");
+        this(levelName, audioLoadHelper, Mode.GAME);
     }
 
     /**
@@ -81,10 +95,10 @@ public class LevelModel extends Observable<String> implements Runnable {
     public LevelModel(AudioLoadHelper audioLoadHelper) {
         this.audioLoadHelper = audioLoadHelper;
         gameRunning = false;
-        mode = "editor";
+        mode = Mode.EDITOR;
 
-        sizeWidth = 25 + 2;
-        sizeHeight = 25 + 2;
+        sizeWidth = Options.EDITOR_LEVEL_SIZE + 2 * Options.BORDER_SIZE;
+        sizeHeight = Options.EDITOR_LEVEL_SIZE + 2 * Options.BORDER_SIZE;
 
         // Generate dirt
         groundGrid = new DisplayableElementModel[sizeWidth][sizeHeight];
@@ -138,6 +152,7 @@ public class LevelModel extends Observable<String> implements Runnable {
     public void resetLevelModel() {
         groundGrid = levelLoadHelper.getGroundGrid();
         gameRunning = true;
+        exitSpawned = false;
         gameInformationModel.resetInformation();
     }
 
@@ -159,19 +174,19 @@ public class LevelModel extends Observable<String> implements Runnable {
      * @param posY Vertical position
      */
     private boolean isOutOfBounds(int posX, int posY) {
-        return posX <= 0 || posY <= 0 || posX >= levelLoadHelper.getHeightSizeValue() || posY >= levelLoadHelper.getWidthSizeValue();
+        return posX <= 0 || posY <= 0 || posX >= sizeWidth || posY >= sizeHeight;
     }
 
     /**
      * Plays collision sound
      */
     private void playCollisionSound(int posX, int posY) {
-        String collisionSound = null;
+        Sound collisionSound = null;
 
         if (!rockford.isCollisionDone()) {
             // Out of bounds?
             if (isOutOfBounds(posX, posY)) {
-                collisionSound = "touch";
+                collisionSound = Sound.TOUCH;
             } else {
                 DisplayableElementModel nextElement = groundGrid[posX][posY];
                 collisionSound = nextElement.getCollideSound();
@@ -204,14 +219,13 @@ public class LevelModel extends Observable<String> implements Runnable {
         int oldX = rockfordPositionX;
         int oldY = rockfordPositionY;
 
-        if ("diamond".equals(groundGrid[posX][posY].getSpriteName())) {
+        boolean exitDue = false;
+        if (groundGrid[posX][posY].getType() == ElementType.DIAMOND) {
             gameInformationModel.incrementScore();
             gameInformationModel.decrementRemainingDiamonds();
-            if (gameInformationModel.getRemainingDiamonds() == 0) {
-                spawnExit();
-            }
+            exitDue = gameInformationModel.getRemainingDiamonds() == 0 && !exitSpawned;
         }
-        if ("door".equals(groundGrid[posX][posY].getSpriteName())) {
+        if (groundGrid[posX][posY].getType() == ElementType.DOOR) {
             gameRunning = false;
         }
 
@@ -227,16 +241,30 @@ public class LevelModel extends Observable<String> implements Runnable {
 
             groundGrid[posX][posY] = rockford;
         }
+
+        // only now, so that the move cannot erase the exit or end on it
+        if (exitDue) {
+            spawnExit();
+        }
     }
 
     /**
      * When there is no more diamonds to catch, spawn an exit door randomly in
-     * the game
+     * the game, but not where Rockford is.
+     * <p>
+     * A level has at most one exit door. A second one is not allowed, also not when
+     * further diamonds are collected later, for example ones made by a magic wall.
      */
     private void spawnExit() {
-        int x = (int) (Math.random() * (sizeHeight - 2));
-        int y = (int) (Math.random() * (sizeWidth - 2));
-        groundGrid[x + 1][y + 1] = new DoorModel();
+        int x;
+        int y;
+        do {
+            x = Options.BORDER_SIZE + (int) (Math.random() * (sizeWidth - 2 * Options.BORDER_SIZE));
+            y = Options.BORDER_SIZE + (int) (Math.random() * (sizeHeight - 2 * Options.BORDER_SIZE));
+        } while (x == rockfordPositionX && y == rockfordPositionY);
+
+        groundGrid[x][y] = new DoorModel();
+        exitSpawned = true;
     }
 
     /**
@@ -251,7 +279,7 @@ public class LevelModel extends Observable<String> implements Runnable {
         }
 
         // Cancel if Rockford is already in model
-        if (("Rockford".equals(blockValue) || "rockford".equals(blockValue)) && isRockfordInModel()) {
+        if (ElementType.fromName(blockValue).orElse(null) == ElementType.ROCKFORD && isRockfordInModel()) {
             return;
         }
 
@@ -266,7 +294,7 @@ public class LevelModel extends Observable<String> implements Runnable {
             targetModel = ModelConvertHelper.toModel(blockValue, false);
 
             // Apply new model in place of cursor
-            groundGrid[xPos + 1][yPos + 1] = targetModel;
+            groundGrid[xPos + Options.BORDER_SIZE][yPos + Options.BORDER_SIZE] = targetModel;
 
             // Disable cursor (important)
             //this.setShowCursor(false);
@@ -344,7 +372,7 @@ public class LevelModel extends Observable<String> implements Runnable {
         // Iterate and catch it!
         for (int x = 0; x < sizeWidth && !isInModel; x++) {
             for (int y = 0; y < sizeHeight && !isInModel; y++) {
-                if (groundGrid[x][y] != null && "rockford".equals(groundGrid[x][y].getSpriteName())) {
+                if (groundGrid[x][y] != null && groundGrid[x][y].getType() == ElementType.ROCKFORD) {
                     isInModel = true;
                     break;
                 }
@@ -365,7 +393,7 @@ public class LevelModel extends Observable<String> implements Runnable {
         // Iterate and catch it!
         for (int x = 0; x < sizeWidth; x++) {
             for (int y = 0; y < sizeHeight; y++) {
-                if (groundGrid[x][y] != null && "diamond".equals(groundGrid[x][y].getSpriteName())) {
+                if (groundGrid[x][y] != null && groundGrid[x][y].getType() == ElementType.DIAMOND) {
                     numberOfDiamonds += 1;
                 }
             }
@@ -379,8 +407,8 @@ public class LevelModel extends Observable<String> implements Runnable {
      */
     public void checkConstraints() throws LevelConstraintNotRespectedException {
         // Diamonds number?
-        if (countDiamonds() < 3) {
-            throw new LevelConstraintNotRespectedException("Add at least 3 diamonds!");
+        if (countDiamonds() < Options.MIN_DIAMONDS) {
+            throw new LevelConstraintNotRespectedException("Add at least " + Options.MIN_DIAMONDS + " diamonds!");
         }
 
         // Rockford in model?
@@ -468,7 +496,7 @@ public class LevelModel extends Observable<String> implements Runnable {
             }
 
             try {
-                Thread.sleep(Options.DELAY); // TODO is this best practice? what to do better than sleep(time)
+                Thread.sleep(Options.ANIMATION_DELAY_MILLIS); // TODO is this best practice? what to do better than sleep(time)
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
@@ -514,7 +542,7 @@ public class LevelModel extends Observable<String> implements Runnable {
      * Increments the cursor position X value
      */
     public void incrementCursorXPosition() {
-        if (cursorXPosition < (sizeWidth - 1 - 2)) {
+        if (cursorXPosition < (sizeWidth - 1 - 2 * Options.BORDER_SIZE)) {
             cursorXPosition = cursorXPosition + 1;
         }
 
@@ -536,7 +564,7 @@ public class LevelModel extends Observable<String> implements Runnable {
      * Increments the cursor position Y value
      */
     public void incrementCursorYPosition() {
-        if (cursorYPosition < (sizeHeight - 1 - 2)) {
+        if (cursorYPosition < (sizeHeight - 1 - 2 * Options.BORDER_SIZE)) {
             cursorYPosition = cursorYPosition + 1;
         }
 
@@ -564,6 +592,14 @@ public class LevelModel extends Observable<String> implements Runnable {
     }
 
     /**
+     * Ends a game that is being left, which lets its threads finish. Unlike
+     * {@link #setGameRunning(boolean)} it does not notify the views, so no result is shown.
+     */
+    public void stop() {
+        gameRunning = false;
+    }
+
+    /**
      * sets the game to a defined state
      *
      * @param gameRunning Whether game is running or not
@@ -572,7 +608,7 @@ public class LevelModel extends Observable<String> implements Runnable {
         this.gameRunning = gameRunning;
         // Timer to refresh the view properly...
         try {
-            Thread.sleep(200);
+            Thread.sleep(REFRESH_DELAY_MILLIS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -617,7 +653,7 @@ public class LevelModel extends Observable<String> implements Runnable {
 
         // Again a sleep to notify the observers properly
         try {
-            Thread.sleep(50);
+            Thread.sleep(EXPLOSION_DELAY_MILLIS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -753,14 +789,14 @@ public class LevelModel extends Observable<String> implements Runnable {
      *
      * @return mode
      */
-    public String getMode() {
+    public Mode getMode() {
         return mode;
     }
 
     /**
      * Set the mode where this levelModel is used
      */
-    public void setMode(String mode) {
+    public void setMode(Mode mode) {
         this.mode = mode;
     }
 

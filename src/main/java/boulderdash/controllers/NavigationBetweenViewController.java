@@ -14,6 +14,10 @@ import java.awt.event.ActionListener;
  * Controller to navigate between the different views
  */
 public class NavigationBetweenViewController implements ActionListener {
+    public static final String QUIT_COMMAND = "quit";
+    public static final String EDITOR_COMMAND = "editor";
+    public static final String GAME_COMMAND = "game";
+
     private final @NotNull AudioLoadHelper audioLoadHelper;
     private LevelEditorController levelEditorController;
     private MenuView menuView;
@@ -24,7 +28,7 @@ public class NavigationBetweenViewController implements ActionListener {
         audioLoadHelper = new AudioLoadHelper();
 
         // play initial music
-        audioLoadHelper.startMusic("game");
+        audioLoadHelper.startMusic(AudioLoadHelper.GAME_MUSIC);
 
         // Creation of the first view
         menuView = new MenuView(this);
@@ -38,11 +42,11 @@ public class NavigationBetweenViewController implements ActionListener {
     @Override
     public void actionPerformed(@NotNull ActionEvent event) {
         switch (event.getActionCommand()) {
-            case "quit":
+            case QUIT_COMMAND:
                 System.exit(0);
                 break;
 
-            case "editor":
+            case EDITOR_COMMAND:
                 // New blank model for editor
                 LevelModel levelModelForEditor = new LevelModel(audioLoadHelper);
                 levelEditorController = new LevelEditorController(levelModelForEditor, this);
@@ -56,7 +60,7 @@ public class NavigationBetweenViewController implements ActionListener {
 
                 break;
 
-            case "game":
+            case GAME_COMMAND:
                 // Re-initialize the levelModelForGame...
                 pickedLevelIdentifier = menuView.getLevelIdentifier();
 

@@ -7,7 +7,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.util.HashMap;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -15,8 +16,14 @@ import java.util.Objects;
  */
 public class AudioLoadHelper {
 
+    public static final String GAME_MUSIC = "game";
+
+    private static final String MUSIC_DIRECTORY = "/audio/music/";
+    private static final String SOUND_DIRECTORY = "/audio/sounds/";
+    private static final String FILE_EXTENSION = ".mp3";
+
     private SoundJLayerBridge musicToPlay;
-    private HashMap<String, byte[]> preloadedSounds;
+    private final Map<Sound, byte[]> preloadedSounds = new EnumMap<>(Sound.class);
 
     public AudioLoadHelper() {
         preloadSounds();
@@ -29,7 +36,7 @@ public class AudioLoadHelper {
      * @return Music path, with file extension
      */
     private static @Nullable InputStream getMusicPathInAudioStore(String musicId) {
-        return AudioLoadHelper.class.getResourceAsStream("/audio/music/" + musicId + ".mp3");
+        return AudioLoadHelper.class.getResourceAsStream(MUSIC_DIRECTORY + musicId + FILE_EXTENSION);
     }
 
     /**
@@ -57,11 +64,8 @@ public class AudioLoadHelper {
      * Preloads available sounds
      */
     private void preloadSounds() {
-        String[] sounds = {"coin", "die", "new", "touch"};
-        preloadedSounds = new HashMap<>();
-
-        for (String sound : sounds) {
-            try (InputStream inputStream = AudioLoadHelper.class.getResourceAsStream("/audio/sounds/" + sound + ".mp3")) { // TODO better path handling
+        for (Sound sound : Sound.values()) {
+            try (InputStream inputStream = AudioLoadHelper.class.getResourceAsStream(SOUND_DIRECTORY + sound.fileName() + FILE_EXTENSION)) {
                 Objects.requireNonNull(inputStream, "Sound not found > " + sound);
                 preloadedSounds.put(sound, inputStream.readAllBytes());
             } catch (IOException e) {
@@ -73,10 +77,10 @@ public class AudioLoadHelper {
     /**
      * Plays a sound
      *
-     * @param soundId Sound identifier
+     * @param sound Sound to play
      */
-    public void playSound(String soundId) {
+    public void playSound(Sound sound) {
         // playback closes its stream, so every call needs a new one
-        new SoundJLayerBridge(new ByteArrayInputStream(preloadedSounds.get(soundId))).play();
+        new SoundJLayerBridge(new ByteArrayInputStream(preloadedSounds.get(sound))).play();
     }
 }

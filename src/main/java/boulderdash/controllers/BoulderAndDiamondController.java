@@ -1,10 +1,12 @@
 package boulderdash.controllers;
 
+import boulderdash.models.ElementType;
+import boulderdash.helpers.Sound;
+import boulderdash.Options;
 import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.models.DirtModel;
 import boulderdash.models.DisplayableElementModel;
 import boulderdash.models.LevelModel;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Updates position of all elements displayed on the map, according to their
@@ -12,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
  * their power to destroy in the food chain.
  */
 public class BoulderAndDiamondController implements Runnable {
+    private static final int DEATH_DELAY_MILLIS = 25;
     private final LevelModel levelModel;
     private final AudioLoadHelper audioLoadHelper;
 
@@ -40,20 +43,20 @@ public class BoulderAndDiamondController implements Runnable {
                  */
                 for (int x = levelModel.getSizeWidth() - 1; x >= 0; x--) {
                     for (int y = levelModel.getSizeHeight() - 1; y >= 0; y--) {
-                        // Gets the spriteName of actual DisplayableElementModel object scanned
+                        // Gets the type of actual DisplayableElementModel object scanned
                         DisplayableElementModel elementModel = levelModel.getGroundLevelModel()[x][y];
 
                         if (elementModel == null) {
                             elementModel = new DirtModel();
                         }
 
-                        String spriteName = elementModel.getSpriteName();
+                        ElementType type = elementModel.getType();
 
                         // If it is a boulder or a diamond...
-                        if ("boulder".equals(spriteName) || "diamond".equals(spriteName)) {
+                        if (type == ElementType.BOULDER || type == ElementType.DIAMOND) {
                             manageFall(x, y);
-                        } else if ("expandingwall".equals(spriteName)) {
-                            if ("left".equals(expandWall(x, y))) {
+                        } else if (type == ElementType.EXPANDING_WALL) {
+                            if (expandWall(x, y)) {
                                 x -= 1; // TODO assignment to loop variable, is this good?
                             }
                         }
@@ -61,7 +64,7 @@ public class BoulderAndDiamondController implements Runnable {
                 }
             }
             try {
-                Thread.sleep(250); // TODO is this best practice? what to do better than sleep(time)
+                Thread.sleep(Options.PHYSICS_DELAY_MILLIS); // TODO is this best practice? what to do better than sleep(time)
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
@@ -74,23 +77,19 @@ public class BoulderAndDiamondController implements Runnable {
      *
      * @param x Horizontal position
      * @param y Vertical position
+     * @return Whether the wall expanded to the left only
      */
-    private @NotNull String expandWall(int x, int y) {
-        DisplayableElementModel elementLeft = levelModel.getGroundLevelModel()[x - 1][y];
-        DisplayableElementModel elementRight = levelModel.getGroundLevelModel()[x + 1][y];
-        String spriteNameLeft = elementLeft.getSpriteName();
-        String spriteNameRight = elementRight.getSpriteName();
+    private boolean expandWall(int x, int y) {
+        boolean toLeft = levelModel.getGroundLevelModel()[x - 1][y].getType() == ElementType.EMPTY;
+        boolean toRight = levelModel.getGroundLevelModel()[x + 1][y].getType() == ElementType.EMPTY;
 
-        String way = "";
-        if ("black".equals(spriteNameLeft)) {
+        if (toLeft) {
             levelModel.expandThisWallToLeft(x, y);
-            way = "left";
         }
-        if ("black".equals(spriteNameRight)) {
+        if (toRight) {
             levelModel.expandThisWallToRight(x, y);
-            way = "right";
         }
-        return way;
+        return toLeft && !toRight;
     }
 
     /**
@@ -105,47 +104,47 @@ public class BoulderAndDiamondController implements Runnable {
         DisplayableElementModel elementLeft = levelModel.getGroundLevelModel()[x - 1][y];
         DisplayableElementModel elementRight = levelModel.getGroundLevelModel()[x + 1][y];
 
-        String spriteNameBelow = elementBelow.getSpriteName();
-        String spriteNameLeft = elementLeft.getSpriteName();
-        String spriteNameRight = elementRight.getSpriteName();
+        ElementType typeBelow = elementBelow.getType();
+        ElementType typeLeft = elementLeft.getType();
+        ElementType typeRight = elementRight.getType();
 
         // Then, process in case of the surrounding
-        if ("black".equals(spriteNameBelow)) {
+        if (typeBelow == ElementType.EMPTY) {
             levelModel.makeThisDisplayableElementFall(x, y);
-        } else if ("boulder".equals(spriteNameBelow)) {
+        } else if (typeBelow == ElementType.BOULDER) {
             // Boulders have to roll if they hit another boulder
-            if ("black".equals(levelModel.getGroundLevelModel()[x - 1][y + 1].getSpriteName())) {
+            if (levelModel.getGroundLevelModel()[x - 1][y + 1].getType() == ElementType.EMPTY) {
                 levelModel.makeThisBoulderSlideLeft(x, y);
-            } else if ("black".equals(levelModel.getGroundLevelModel()[x + 1][y + 1].getSpriteName())) {
+            } else if (levelModel.getGroundLevelModel()[x + 1][y + 1].getType() == ElementType.EMPTY) {
                 levelModel.makeThisBoulderSlideRight(x, y);
             }
-        } else if ("rockford".equals(spriteNameBelow) && levelModel.getGroundLevelModel()[x][y].isFalling()) {
+        } else if (typeBelow == ElementType.ROCKFORD && levelModel.getGroundLevelModel()[x][y].isFalling()) {
             levelModel.explodeGround(x, y + 1);
 
-            audioLoadHelper.playSound("die");
+            audioLoadHelper.playSound(Sound.DIE);
 
             try {
-                Thread.sleep(25);
+                Thread.sleep(DEATH_DELAY_MILLIS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
 
             levelModel.setGameRunning(false);
-        } else if ("magicwall".equals(spriteNameBelow)) {
-            if ("boulder".equals(levelModel.getGroundLevelModel()[x][y].getSpriteName())
-                    && ("dirt".equals(levelModel.getGroundLevelModel()[x][y + 2].getSpriteName()) ||
-                    "black".equals(levelModel.getGroundLevelModel()[x][y + 2].getSpriteName()))) {
+        } else if (typeBelow == ElementType.MAGIC_WALL) {
+            if (levelModel.getGroundLevelModel()[x][y].getType() == ElementType.BOULDER
+                    && (levelModel.getGroundLevelModel()[x][y + 2].getType() == ElementType.DIRT ||
+                    levelModel.getGroundLevelModel()[x][y + 2].getType() == ElementType.EMPTY)) {
                 if (levelModel.getGroundLevelModel()[x][y].isConvertible()) {
                     levelModel.transformThisBoulderIntoADiamond(x, y);
                 } else {
                     levelModel.deleteThisBoulder(x, y);
                 }
             }
-        } else if (elementBelow.isDestructible() && !"dirt".equals(spriteNameBelow) && levelModel.getGroundLevelModel()[x][y].isFalling()) {
+        } else if (elementBelow.isDestructible() && typeBelow != ElementType.DIRT && levelModel.getGroundLevelModel()[x][y].isFalling()) {
             levelModel.explodeThisBrickWall(x, y);
-        } else if ("rockford".equals(spriteNameLeft) && levelModel.getRockford().isRunningRight() && "black".equals(levelModel.getGroundLevelModel()[x + 1][y].getSpriteName())) {
+        } else if (typeLeft == ElementType.ROCKFORD && levelModel.getRockford().isRunningRight() && levelModel.getGroundLevelModel()[x + 1][y].getType() == ElementType.EMPTY) {
             levelModel.moveThisBoulderToRight(x, y);
-        } else if ("rockford".equals(spriteNameRight) && levelModel.getRockford().isRunningLeft() && "black".equals(levelModel.getGroundLevelModel()[x - 1][y].getSpriteName())) {
+        } else if (typeRight == ElementType.ROCKFORD && levelModel.getRockford().isRunningLeft() && levelModel.getGroundLevelModel()[x - 1][y].getType() == ElementType.EMPTY) {
             levelModel.moveThisBoulderToLeft(x, y);
         } else {
             levelModel.getGroundLevelModel()[x][y].setFalling(false);

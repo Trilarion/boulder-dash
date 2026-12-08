@@ -31,6 +31,7 @@ public record LevelStore(Path userLevelDirectory) {
      */
     public static final String DIRECTORY_PROPERTY = "boulderdash.levels.dir";
 
+    private static final String BUNDLED_LEVEL_DIRECTORY = "/levels/";
     private static final List<String> BUNDLED_LEVEL_IDS = List.of("01", "02", "03", "04", "05");
     private static final Pattern LEVEL_ID = Pattern.compile("[0-9]+");
     private static final Pattern LEVEL_FILE_NAME = Pattern.compile("level([0-9]+)\\.xml");
@@ -88,7 +89,7 @@ public record LevelStore(Path userLevelDirectory) {
      * @return Whether the level ships with the game
      */
     public boolean isBundled(@NotNull String levelId) {
-        return LevelStore.class.getResource("/levels/" + fileName(levelId)) != null;
+        return LevelStore.class.getResource(BUNDLED_LEVEL_DIRECTORY + fileName(levelId)) != null;
     }
 
     /**
@@ -110,7 +111,7 @@ public record LevelStore(Path userLevelDirectory) {
         if (Files.isRegularFile(userLevel)) {
             return Files.newInputStream(userLevel);
         }
-        return LevelStore.class.getResourceAsStream("/levels/" + fileName(levelId));
+        return LevelStore.class.getResourceAsStream(BUNDLED_LEVEL_DIRECTORY + fileName(levelId));
     }
 
     /**

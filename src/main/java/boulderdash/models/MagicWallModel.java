@@ -1,5 +1,7 @@
 package boulderdash.models;
 
+import boulderdash.Options;
+import boulderdash.helpers.Sound;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.image.BufferedImage;
@@ -10,28 +12,27 @@ import java.util.ArrayList;
  * Represents the magic wall.
  */
 public class MagicWallModel extends DisplayableElementModel {
-    private static final @NotNull String spriteName;
+    private static final int FRAME_COUNT = 4;
     private static final boolean isDestructible;
     private static final boolean canMove;
     private static final boolean impactExplosive;
     private static final boolean animate;
     private static final int priority;
     private static final boolean falling;
-    private static final @NotNull String collideSound;
+    private static final @NotNull Sound collideSound;
 
     /*
       Static dataset
       Specifies the physical parameters of the object
      */
     static {
-        spriteName = "magicwall";
         isDestructible = false;
         canMove = false;
         impactExplosive = false;
         animate = false;
         priority = 3;
         falling = false;
-        collideSound = "touch";
+        collideSound = Sound.TOUCH;
     }
 
     private final long speed;
@@ -45,9 +46,9 @@ public class MagicWallModel extends DisplayableElementModel {
 
 
     public MagicWallModel() {
-        super(isDestructible, canMove, spriteName, priority, impactExplosive, animate, falling, collideSound);
+        super(isDestructible, canMove, ElementType.MAGIC_WALL, priority, impactExplosive, animate, falling, collideSound);
         currentFrame = 0;
-        speed = 100;
+        speed = Options.FRAME_DURATION_MILLIS;
         initSprites();
     }
 
@@ -74,10 +75,8 @@ public class MagicWallModel extends DisplayableElementModel {
      */
     private void initSprites() {
         framesMagicWall = new ArrayList<>();
-        /* INIT SPRITE FOR DIAMOND */
-        framesMagicWall.add(grabSprite(loadSprite(spriteName), 0, 0, 16, 16)); // TODO replace with constant
-        framesMagicWall.add(grabSprite(loadSprite(spriteName), 24, 0, 16, 16));
-        framesMagicWall.add(grabSprite(loadSprite(spriteName), 48, 0, 16, 16));
-        framesMagicWall.add(grabSprite(loadSprite(spriteName), 72, 0, 16, 16));
+        for (int i = 0; i < FRAME_COUNT; i++) {
+            framesMagicWall.add(grabSprite(loadSprite(getSpriteName()), i * FRAME_SPACING, 0, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y));
+        }
     }
 }

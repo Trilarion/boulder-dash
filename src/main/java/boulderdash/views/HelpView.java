@@ -1,5 +1,6 @@
 package boulderdash.views;
 
+import boulderdash.Options;
 import javax.swing.*;
 import java.awt.*;
 
@@ -7,6 +8,9 @@ import java.awt.*;
  * A help information view.
  */
 public class HelpView extends JFrame {
+    private static final int WIDTH_PIXELS = 560;
+    private static final int HEIGHT_PIXELS = 150;
+
 
     /**
      * Generate the HelpView
@@ -17,8 +21,8 @@ public class HelpView extends JFrame {
         setVisible(true);
         setResizable(false);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setBounds(100, 100, 560, 150);
-        setTitle("Boulder Dash | Help");
+        setBounds(Options.WINDOW_X, Options.WINDOW_Y, WIDTH_PIXELS, HEIGHT_PIXELS);
+        setTitle(Options.TITLE_PREFIX + "Help");
 
         // layouts the view
         JTextArea help = new JTextArea();

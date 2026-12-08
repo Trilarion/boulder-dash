@@ -1,5 +1,6 @@
 package boulderdash.models;
 
+import boulderdash.helpers.Sound;
 import java.util.Objects;
 import java.io.UncheckedIOException;
 import java.io.InputStream;
@@ -14,6 +15,12 @@ import java.io.IOException;
  * Represents a abstract displayable element
  */
 public abstract class DisplayableElementModel {
+    /**
+     * Distance between two frames on a sprite sheet (pixels)
+     */
+    protected static final int FRAME_SPACING = 24;
+    private static final String IMAGE_DIRECTORY = "/drawable/field/";
+    private static final String IMAGE_EXTENSION = ".gif";
     private static final @NotNull String groupName;
     private static final @NotNull String stateValue;
 
@@ -27,14 +34,14 @@ public abstract class DisplayableElementModel {
 
     private final boolean destructible;
     private final boolean moving;
-    private final String spriteName;
+    private final ElementType type;
     private boolean animate;
     private boolean impactExplosive;
     private int priority;
     private @Nullable BufferedImage sprite;
     private boolean falling;
     private boolean convertible;
-    private String collideSound;
+    private Sound collideSound;
 
     /**
      * @param destructible    Object destructible?
@@ -44,10 +51,10 @@ public abstract class DisplayableElementModel {
      * @param impactExplosive Object explodes on impact?
      * @param animate         Object can be animated?
      */
-    public DisplayableElementModel(boolean destructible, boolean moving, String spriteName, int priority, boolean impactExplosive, boolean animate, boolean falling, String collideSound, boolean convertible) {
+    public DisplayableElementModel(boolean destructible, boolean moving, ElementType type, int priority, boolean impactExplosive, boolean animate, boolean falling, Sound collideSound, boolean convertible) {
         this.moving = moving;
         this.destructible = destructible;
-        this.spriteName = spriteName;
+        this.type = type;
         this.priority = priority;
         this.animate = animate;
         this.impactExplosive = impactExplosive;
@@ -56,9 +63,9 @@ public abstract class DisplayableElementModel {
         this.collideSound = collideSound;
     }
 
-    public DisplayableElementModel(boolean destructible, boolean moving, String spriteName, int priority, boolean impactExplosive, boolean animate, boolean falling, String collideSound) {
+    public DisplayableElementModel(boolean destructible, boolean moving, ElementType type, int priority, boolean impactExplosive, boolean animate, boolean falling, Sound collideSound) {
         this(
-                destructible, moving, spriteName, priority, impactExplosive, animate, falling, collideSound, false
+                destructible, moving, type, priority, impactExplosive, animate, falling, collideSound, false
         );
     }
 
@@ -104,7 +111,14 @@ public abstract class DisplayableElementModel {
      * @return Sprite name value
      */
     public String getSpriteName() {
-        return spriteName;
+        return type.spriteName();
+    }
+
+    /**
+     * @return Kind of the element
+     */
+    public ElementType getType() {
+        return type;
     }
 
     /**
@@ -182,7 +196,7 @@ public abstract class DisplayableElementModel {
      * @return Sprite object
      */
     public @NotNull BufferedImage loadSprite(String spriteName) {
-        String path = "/drawable/field/" + spriteName + ".gif";
+        String path = IMAGE_DIRECTORY + spriteName + IMAGE_EXTENSION;
 
         try (InputStream inputStream = DisplayableElementModel.class.getResourceAsStream(path)) {
             Objects.requireNonNull(inputStream, "Image not found > " + path);
@@ -234,7 +248,7 @@ public abstract class DisplayableElementModel {
      *
      * @return Collide sound
      */
-    public String getCollideSound() {
+    public Sound getCollideSound() {
         return collideSound;
     }
 
@@ -243,7 +257,7 @@ public abstract class DisplayableElementModel {
      *
      * @param collideSound Collide sound
      */
-    public void setCollideSound(String collideSound) {
+    public void setCollideSound(Sound collideSound) {
         this.collideSound = collideSound;
     }
 

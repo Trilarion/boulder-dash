@@ -1,5 +1,6 @@
 package boulderdash.controllers;
 
+import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.helpers.ErrorReporter;
 import boulderdash.exceptions.LevelConstraintNotRespectedException;
 import boulderdash.helpers.LevelSaveHelper;
@@ -18,6 +19,12 @@ import java.io.IOException;
  * Manages the level editor controller.
  */
 public class LevelEditorController implements ActionListener {
+    public static final String MENU_COMMAND = "menu";
+    public static final String SAVE_COMMAND = "save";
+    public static final String DELETE_COMMAND = "delete";
+    public static final String HELP_COMMAND = "help";
+    public static final String NEW_COMMAND = "new";
+
     private final LevelModel levelModel;
     private final NavigationBetweenViewController nav;
     private final LevelEditorView levelEditorView;
@@ -45,14 +52,14 @@ public class LevelEditorController implements ActionListener {
      */
     public void actionPerformed(@NotNull ActionEvent event) {
         switch (event.getActionCommand()) {
-            case "menu":
+            case MENU_COMMAND:
                 levelEditorView.setVisible(false);
                 nav.setMenuView();
-                nav.getAudioLoadHelper().startMusic("game");
+                nav.getAudioLoadHelper().startMusic(AudioLoadHelper.GAME_MUSIC);
 
                 break;
 
-            case "save":
+            case SAVE_COMMAND:
                 // Check constraints
                 try {
                     levelModel.checkConstraints();
@@ -82,7 +89,7 @@ public class LevelEditorController implements ActionListener {
 
                 break;
 
-            case "delete":
+            case DELETE_COMMAND:
                 String levelId = levelEditorView.getLevelToDelete();
                 JFrame frameDialog = new JFrame("Info");
 
@@ -115,11 +122,11 @@ public class LevelEditorController implements ActionListener {
                 }
                 break;
 
-            case "help":
+            case HELP_COMMAND:
                 new HelpView();
                 break;
 
-            case "new":
+            case NEW_COMMAND:
                 levelEditorView.openedLevelChange(null);
                 break;
         }

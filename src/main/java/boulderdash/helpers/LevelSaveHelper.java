@@ -1,5 +1,6 @@
 package boulderdash.helpers;
 
+import boulderdash.Options;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.io.ByteArrayOutputStream;
@@ -114,8 +115,8 @@ public class LevelSaveHelper {
             DocumentBuilder documentBuilder = documentFactory.newDocumentBuilder();
             Document document = documentBuilder.newDocument();
 
-            Element bdLevel = document.createElement("bd-level");
-            bdLevel.setAttribute("xmlns", "fr.enssat.boulderdash");
+            Element bdLevel = document.createElement(LevelFormat.ROOT);
+            bdLevel.setAttribute("xmlns", LevelFormat.NAMESPACE);
             document.appendChild(bdLevel);
 
             // append child elements to root element
@@ -191,9 +192,9 @@ public class LevelSaveHelper {
     private @NotNull Node nameNode(@NotNull Document document) {
         String nameValue;
 
-        nameValue = "Unknown Level Name";
+        nameValue = LevelFormat.DEFAULT_LEVEL_NAME;
 
-        return textNode(document, "name", nameValue);
+        return textNode(document, LevelFormat.NAME, nameValue);
     }
 
     /**
@@ -208,12 +209,12 @@ public class LevelSaveHelper {
         Instant created = readExistingCreatedDate().orElse(now);
 
         // Create element
-        Element dateElement = document.createElement("date");
+        Element dateElement = document.createElement(LevelFormat.DATE);
 
-        dateElement.setAttribute("format", LevelDateHelper.FORMAT_NAME);
+        dateElement.setAttribute(LevelFormat.DATE_FORMAT, LevelDateHelper.FORMAT_NAME);
 
-        dateElement.appendChild(textNode(document, "created", LevelDateHelper.format(created)));
-        dateElement.appendChild(textNode(document, "modified", LevelDateHelper.format(now)));
+        dateElement.appendChild(textNode(document, LevelFormat.CREATED, LevelDateHelper.format(created)));
+        dateElement.appendChild(textNode(document, LevelFormat.MODIFIED, LevelDateHelper.format(now)));
 
         return dateElement;
     }
@@ -231,7 +232,7 @@ public class LevelSaveHelper {
 
         try {
             Document existing = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(existingFile);
-            NodeList createdNodes = existing.getElementsByTagName("created");
+            NodeList createdNodes = existing.getElementsByTagName(LevelFormat.CREATED);
             if (createdNodes.getLength() == 0) {
                 return Optional.empty();
             }
@@ -251,11 +252,11 @@ public class LevelSaveHelper {
      */
     private @NotNull Node sizeNode(@NotNull Document document) {
         // Get values
-        int widthValue = getGroundGrid().length - 2;
+        int widthValue = getGroundGrid().length - 2 * Options.BORDER_SIZE;
         int heightValue = 0;
 
         if (widthValue > 0) {
-            heightValue = getGroundGrid()[0].length - 2;
+            heightValue = getGroundGrid()[0].length - 2 * Options.BORDER_SIZE;
         }
 
         if (heightValue < 0 || widthValue < 0) {
@@ -264,10 +265,10 @@ public class LevelSaveHelper {
         }
 
         // Create element
-        Element sizeElement = document.createElement("size");
+        Element sizeElement = document.createElement(LevelFormat.SIZE);
 
-        sizeElement.appendChild(textNode(document, "width", String.valueOf(widthValue)));
-        sizeElement.appendChild(textNode(document, "height", String.valueOf(heightValue)));
+        sizeElement.appendChild(textNode(document, LevelFormat.WIDTH, String.valueOf(widthValue)));
+        sizeElement.appendChild(textNode(document, LevelFormat.HEIGHT, String.valueOf(heightValue)));
 
         return sizeElement;
     }
@@ -279,13 +280,13 @@ public class LevelSaveHelper {
      * @return Grid node
      */
     private @NotNull Node gridNode(@NotNull Document document) {
-        Element gridElement = document.createElement("grid");
-        gridElement.setAttribute("state", "initial");
+        Element gridElement = document.createElement(LevelFormat.GRID);
+        gridElement.setAttribute(LevelFormat.STATE, LevelFormat.INITIAL_STATE);
 
         // Iterate in MATRIX:{x}
-        if (getGroundGrid().length > 2) {
+        if (getGroundGrid().length > 2 * Options.BORDER_SIZE) {
             // XML structure matrix is the inverse of the internal representation (hence the weird loop)
-            for (int curLineIndex = 1; curLineIndex < (getGroundGrid()[0].length - 1); curLineIndex++) {
+            for (int curLineIndex = Options.BORDER_SIZE; curLineIndex < (getGroundGrid()[0].length - Options.BORDER_SIZE); curLineIndex++) {
                 gridElement.appendChild(gridLineNode(document, curLineIndex));
             }
         }
@@ -301,13 +302,13 @@ public class LevelSaveHelper {
      * @return Grid line node
      */
     private @NotNull Node gridLineNode(@NotNull Document document, @NotNull Integer curLineIndex) {
-        Element gridLineElement = document.createElement("line");
-        gridLineElement.setAttribute("index", Integer.toString(curLineIndex - 1));
+        Element gridLineElement = document.createElement(LevelFormat.LINE);
+        gridLineElement.setAttribute(LevelFormat.INDEX, Integer.toString(curLineIndex - Options.BORDER_SIZE));
 
         // Iterate in MATRIX:X:{y}
-        if (getGroundGrid().length > 2) {
+        if (getGroundGrid().length > 2 * Options.BORDER_SIZE) {
             // XML structure matrix is the inverse of the internal representation (hence the weird loop)
-            for (int curItemIndex = 1; curItemIndex < (getGroundGrid().length - 1); curItemIndex++) {
+            for (int curItemIndex = Options.BORDER_SIZE; curItemIndex < (getGroundGrid().length - Options.BORDER_SIZE); curItemIndex++) {
                 gridLineElement.appendChild(gridLineItemNode(document, curLineIndex, curItemIndex));
             }
         }
@@ -324,8 +325,8 @@ public class LevelSaveHelper {
      * @return Grid line item node
      */
     private @NotNull Node gridLineItemNode(@NotNull Document document, @NotNull Integer curLineIndex, @NotNull Integer curItemIndex) {
-        Element gridLineItemElement = document.createElement("item");
-        gridLineItemElement.setAttribute("index", Integer.toString(curItemIndex - 1));
+        Element gridLineItemElement = document.createElement(LevelFormat.ITEM);
+        gridLineItemElement.setAttribute(LevelFormat.INDEX, Integer.toString(curItemIndex - Options.BORDER_SIZE));
 
         gridLineItemElement.appendChild(gridLineItemSpriteNode(document, curLineIndex, curItemIndex));
 
@@ -354,18 +355,18 @@ public class LevelSaveHelper {
         groupValue = DisplayableElementModel.getGroupName();
         nameValue = curGridElement.getSpriteName();
         stateValue = DisplayableElementModel.getStateValue();
-        convertibleValue = curGridElement.isConvertible() ? "1" : "0";
+        convertibleValue = curGridElement.isConvertible() ? LevelFormat.CONVERTIBLE_YES : LevelFormat.CONVERTIBLE_NO;
 
         // Create sprite XML element
-        Element gridLineItemSpriteElement = document.createElement("sprite");
+        Element gridLineItemSpriteElement = document.createElement(LevelFormat.SPRITE);
 
         // Sprite attributes
-        gridLineItemSpriteElement.setAttribute("group", groupValue);
-        gridLineItemSpriteElement.setAttribute("name", nameValue);
-        gridLineItemSpriteElement.setAttribute("state", stateValue);
+        gridLineItemSpriteElement.setAttribute(LevelFormat.SPRITE_GROUP, groupValue);
+        gridLineItemSpriteElement.setAttribute(LevelFormat.SPRITE_NAME, nameValue);
+        gridLineItemSpriteElement.setAttribute(LevelFormat.STATE, stateValue);
 
-        if ("1".equals(convertibleValue)) {
-            gridLineItemSpriteElement.setAttribute("convertible", convertibleValue);
+        if (LevelFormat.CONVERTIBLE_YES.equals(convertibleValue)) {
+            gridLineItemSpriteElement.setAttribute(LevelFormat.CONVERTIBLE, convertibleValue);
         }
 
         return gridLineItemSpriteElement;

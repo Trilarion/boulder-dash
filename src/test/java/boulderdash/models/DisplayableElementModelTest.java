@@ -1,5 +1,6 @@
 package boulderdash.models;
 
+import boulderdash.helpers.Sound;
 import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;
@@ -10,24 +11,25 @@ class DisplayableElementModelTest {
 
     /** Minimal concrete element so the abstract base class can be exercised directly. */
     private static DisplayableElementModel element(boolean convertible) {
-        return new DisplayableElementModel(true, false, "test", 4, false, true, false, "coin", convertible) {
+        return new DisplayableElementModel(true, false, ElementType.DIRT, 4, false, true, false, Sound.COIN, convertible) {
         };
     }
 
     @Test
     void constructorStoresGivenProperties() {
         DisplayableElementModel model = new DisplayableElementModel(
-                true, true, "sprite", 7, true, true, true, "touch") {
+                true, true, ElementType.DOOR, 7, true, true, true, Sound.TOUCH) {
         };
 
         assertTrue(model.isDestructible());
         assertTrue(model.isMoving());
-        assertEquals("sprite", model.getSpriteName());
+        assertEquals(ElementType.DOOR, model.getType());
+        assertEquals("door", model.getSpriteName());
         assertEquals(7, model.getPriority());
         assertTrue(model.isImpactExplosive());
         assertTrue(model.isAnimate());
         assertTrue(model.isFalling());
-        assertEquals("touch", model.getCollideSound());
+        assertEquals(Sound.TOUCH, model.getCollideSound());
     }
 
     @Test
@@ -48,14 +50,14 @@ class DisplayableElementModelTest {
         model.setAnimate(false);
         model.setImpactExplosive(true);
         model.setFalling(true);
-        model.setCollideSound("die");
+        model.setCollideSound(Sound.DIE);
         model.setConvertibleValue(true);
 
         assertEquals(9, model.getPriority());
         assertFalse(model.isAnimate());
         assertTrue(model.isImpactExplosive());
         assertTrue(model.isFalling());
-        assertEquals("die", model.getCollideSound());
+        assertEquals(Sound.DIE, model.getCollideSound());
         assertTrue(model.isConvertible());
     }
 

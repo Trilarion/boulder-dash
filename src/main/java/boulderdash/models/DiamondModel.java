@@ -1,5 +1,6 @@
 package boulderdash.models;
 
+import boulderdash.helpers.Sound;
 import boulderdash.Options;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,26 +11,25 @@ import java.util.ArrayList;
  * Represents a diamond in the game.
  */
 public class DiamondModel extends DisplayableElementModel {
-    private static final @NotNull String spriteName;
+    private static final int FRAME_COUNT = 8;
     private static final boolean isDestructible;
     private static final boolean canMove;
     private static final boolean impactExplosive;
     private static final boolean animate;
     private static final int priority;
-    private static final @NotNull String collideSound;
+    private static final @NotNull Sound collideSound;
 
     /*
       Static dataset
       Specifies the physical parameters of the object
      */
     static {
-        spriteName = "diamond";
         isDestructible = true;
         canMove = true;
         impactExplosive = false;
         animate = true;
         priority = 0;
-        collideSound = "coin";
+        collideSound = Sound.COIN;
     }
 
     private long previousTime;
@@ -39,7 +39,7 @@ public class DiamondModel extends DisplayableElementModel {
 
 
     public DiamondModel() {
-        super(isDestructible, canMove, spriteName, priority, impactExplosive, animate, false, collideSound);
+        super(isDestructible, canMove, ElementType.DIAMOND, priority, impactExplosive, animate, false, collideSound);
 
         initSprites();
     }
@@ -71,9 +71,9 @@ public class DiamondModel extends DisplayableElementModel {
         /* Initialize object sprites */
         framesDiamond = new ArrayList<>();
 
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < FRAME_COUNT; i++) {
             framesDiamond.add(
-                    grabSprite(loadSprite(spriteName), i * 24, 0, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
+                    grabSprite(loadSprite(getSpriteName()), i * FRAME_SPACING, 0, Options.SPRITE_SIZE_X, Options.SPRITE_SIZE_Y)
             );
         }
     }
