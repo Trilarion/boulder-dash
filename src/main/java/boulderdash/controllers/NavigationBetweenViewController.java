@@ -5,23 +5,15 @@ import boulderdash.exceptions.LevelLoadException;
 import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.models.LevelModel;
 import boulderdash.views.MenuView;
+import javafx.application.Platform;
 import org.jetbrains.annotations.NotNull;
-
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 /**
  * Controller to navigate between the different views
  */
-public class NavigationBetweenViewController implements ActionListener {
-    public static final String QUIT_COMMAND = "quit";
-    public static final String EDITOR_COMMAND = "editor";
-    public static final String GAME_COMMAND = "game";
-
+public class NavigationBetweenViewController {
     private final @NotNull AudioLoadHelper audioLoadHelper;
-    private LevelEditorController levelEditorController;
     private MenuView menuView;
-    private GameController gameController;
     private String pickedLevelIdentifier;
 
     public NavigationBetweenViewController() {
@@ -35,55 +27,36 @@ public class NavigationBetweenViewController implements ActionListener {
     }
 
     /**
-     * Action performed event handler
-     *
-     * @param event Action event
+     * Ends the application
      */
-    @Override
-    public void actionPerformed(@NotNull ActionEvent event) {
-        switch (event.getActionCommand()) {
-            case QUIT_COMMAND:
-                System.exit(0);
-                break;
+    public void quit() {
+        Platform.exit();
+    }
 
-            case EDITOR_COMMAND:
-                // New blank model for editor
-                LevelModel levelModelForEditor = new LevelModel(audioLoadHelper);
-                levelEditorController = new LevelEditorController(levelModelForEditor, this);
+    /**
+     * Opens the level editor with a new level
+     */
+    public void openEditor() {
+        LevelEditorController levelEditorController = new LevelEditorController(new LevelModel(audioLoadHelper), this);
+        levelEditorController.getLevelEditorView().show();
+        menuView.hide();
+    }
 
-                levelEditorController.getLevelEditorView().setVisible(true);
-                levelEditorController.getLevelEditorView().getLevelEditorGroundView().grabFocus();
+    /**
+     * Starts a game with the level selected in the menu. If it cannot be loaded, the menu stays open.
+     */
+    public void openGame() {
+        pickedLevelIdentifier = menuView.getLevelIdentifier();
 
-                if (gameController != null) {
-                    gameController.getGameView().setVisible(false);
-                }
-
-                break;
-
-            case GAME_COMMAND:
-                // Re-initialize the levelModelForGame...
-                pickedLevelIdentifier = menuView.getLevelIdentifier();
-
-                LevelModel levelModelForGame;
-                try {
-                    levelModelForGame = new LevelModel(pickedLevelIdentifier, audioLoadHelper);
-                } catch (LevelLoadException e) {
-                    ErrorReporter.report("The game could not be started", e);
-                    return; // stay in the menu
-                }
-                gameController = new GameController(levelModelForGame, audioLoadHelper, this);
-
-                if (levelEditorController != null) {
-                    levelEditorController.getLevelEditorView().setVisible(false);
-                }
-
-                gameController.getGameView().setVisible(true);
-                gameController.getGameView().getGameFieldView().grabFocus();
-
-                break;
+        LevelModel levelModel;
+        try {
+            levelModel = new LevelModel(pickedLevelIdentifier, audioLoadHelper);
+        } catch (LevelLoadException e) {
+            ErrorReporter.report("The game could not be started", e);
+            return;
         }
-
-        menuView.setVisible(false);
+        new GameController(levelModel, audioLoadHelper, this).getGameView().show();
+        menuView.hide();
     }
 
     /**
@@ -101,7 +74,7 @@ public class NavigationBetweenViewController implements ActionListener {
     }
 
     /**
-     * Set the first view
+     * Opens a new menu, which lists the levels that exist now
      */
     public void setMenuView() {
         menuView = new MenuView(this);

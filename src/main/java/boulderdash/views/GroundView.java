@@ -3,66 +3,50 @@ package boulderdash.views;
 import boulderdash.Options;
 import boulderdash.models.LevelModel;
 import boulderdash.utils.Observer;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import org.jetbrains.annotations.NotNull;
 
-import javax.swing.*;
-import java.awt.*;
-
 /**
- * FieldView, created by controller; we notice that we don't need to make
- * levelModel observable; Because of the sprites we have to refresh the game
- * windows very often so don't need of observers/observable mechanism
- * <p>
- * This view is basically drawing into the Frame the levelModel.
+ * Draws the grid of a level, and draws it again whenever the level model notifies a change.
  */
-public abstract class GroundView extends JPanel implements Observer<String> {
+public abstract class GroundView extends Canvas implements Observer<String> {
     private final LevelModel levelModel;
 
     /**
      * @param levelModel Level model
      */
-    public GroundView(LevelModel levelModel) {
+    public GroundView(@NotNull LevelModel levelModel) {
+        super(levelModel.getSizeWidth() * Options.SPRITE_SIZE_X, levelModel.getSizeHeight() * Options.SPRITE_SIZE_Y);
         this.levelModel = levelModel;
         this.levelModel.addObserver(this);
+
+        setFocusTraversable(true);
+        // keeps the pixels of the sprites sharp on scaled displays
+        getGraphicsContext2D().setImageSmoothing(false);
+        draw();
     }
 
     /**
-     * Paints the map
-     *
-     * @param g Map graphical object
+     * Draws the map
      */
-    public void paint(@NotNull Graphics g) {
-        int width = levelModel.getSizeWidth();
-        int height = levelModel.getSizeHeight();
-        /*
-          Draws the map
+    private void draw() {
+        GraphicsContext g = getGraphicsContext2D();
+        // clearing everything also drops drawing commands that were not shown yet, e.g. of a minimized window
+        g.clearRect(0, 0, getWidth(), getHeight());
 
-          @param width  Map width
-         * @param height Map height
-         * @param g      Map graphical object
-         */
+        for (int x = 0; x < levelModel.getSizeWidth(); x++) {
+            for (int y = 0; y < levelModel.getSizeHeight(); y++) {
+                g.drawImage(levelModel.getImage(x, y), x * Options.SPRITE_SIZE_X, y * Options.SPRITE_SIZE_Y);
+            }
+        }
 
-        // Draw items
-        if (levelModel.getMode() == LevelModel.Mode.GAME) {
-            for (int x = 0; x < width; x++) {
-                for (int y = 0; y < height; y++) {
-                    g.drawImage(levelModel.getImage(x, y), (x * Options.SPRITE_SIZE_X), (y * Options.SPRITE_SIZE_Y), this);
-                }
-            }
-        } else {
-            for (int x = 0; x < width; x++) {
-                for (int y = 0; y < height; y++) {
-                    g.drawImage(levelModel.getImage(x, y), (x * Options.SPRITE_SIZE_X), (y * Options.SPRITE_SIZE_Y), this);
-                }
-            }
-            if (levelModel.getShowCursor()) {
-                g.drawImage(
-                        levelModel.getCursorImage(),
-                        ((levelModel.getCursorXPosition() + Options.BORDER_SIZE) * Options.SPRITE_SIZE_X),
-                        ((levelModel.getCursorYPosition() + Options.BORDER_SIZE) * Options.SPRITE_SIZE_Y),
-                        this
-                );
-            }
+        if (levelModel.getMode() == LevelModel.Mode.EDITOR && levelModel.getShowCursor()) {
+            g.drawImage(
+                    levelModel.getCursorImage(),
+                    (levelModel.getCursorXPosition() + Options.BORDER_SIZE) * Options.SPRITE_SIZE_X,
+                    (levelModel.getCursorYPosition() + Options.BORDER_SIZE) * Options.SPRITE_SIZE_Y
+            );
         }
     }
 
@@ -71,7 +55,7 @@ public abstract class GroundView extends JPanel implements Observer<String> {
      */
     @Override
     public void update(@NotNull String notification) {
-        repaint();
+        draw();
     }
 
     public LevelModel getLevelModel() {

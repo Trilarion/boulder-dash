@@ -2,7 +2,7 @@ package boulderdash.models;
 
 import org.junit.jupiter.api.Test;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,13 +20,13 @@ class MagicWallModelTest {
     @Test
     void frameChangesOnlyAfterTheAnimationSpeedHasElapsed() {
         MagicWallModel wall = new MagicWallModel();
-        BufferedImage before = wall.getSprite();
+        Image before = wall.getSprite();
 
         wall.update(99);
         assertSame(before, wall.getSprite(), "no frame change before 100 ms");
 
         wall.update(100);
-        BufferedImage afterFirstStep = wall.getSprite();
+        Image afterFirstStep = wall.getSprite();
         assertNotSame(before, afterFirstStep);
 
         wall.update(150);

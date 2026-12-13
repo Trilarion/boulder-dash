@@ -12,6 +12,6 @@ public class LevelEditorGroundView extends GroundView {
      */
     public LevelEditorGroundView(LevelModel levelModel, LevelEditorView levelEditorView) {
         super(levelModel);
-        addKeyListener(new LevelEditorKeyController(levelModel, levelEditorView));
+        setOnKeyPressed(new LevelEditorKeyController(levelModel, levelEditorView)::keyPressed);
     }
 }

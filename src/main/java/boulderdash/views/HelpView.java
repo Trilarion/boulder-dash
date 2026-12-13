@@ -1,32 +1,25 @@
 package boulderdash.views;
 
 import boulderdash.Options;
-import javax.swing.*;
-import java.awt.*;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.stage.Stage;
 
 /**
  * A help information view.
  */
-public class HelpView extends JFrame {
-    private static final int WIDTH_PIXELS = 560;
-    private static final int HEIGHT_PIXELS = 150;
-
+public class HelpView extends Stage {
 
     /**
      * Generate the HelpView
      */
     public HelpView() {
-
-        // initializes the view
-        setResizable(false);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setBounds(Options.WINDOW_X, Options.WINDOW_Y, WIDTH_PIXELS, HEIGHT_PIXELS);
         setTitle(Options.TITLE_PREFIX + "Help");
+        getIcons().add(AppIcon.load());
 
         // layouts the view
-        JTextArea help = new JTextArea();
-        help.setEditable(false);
-        help.setText("""
+        Label help = new Label("""
                 To use the editor, you should :
                 - Select an item on the list,
                 - Move the RED cursor with the arrows
@@ -35,10 +28,13 @@ public class HelpView extends JFrame {
                 Then, you can save & load your creation on game.
                 You have to place at least 3 diamonds and 1 rockford!
                 Have fun""");
+        help.setPadding(new Insets(Options.SPACING));
 
-        add(help, BorderLayout.CENTER);
+        setScene(new Scene(help));
+        setResizable(false);
+        setX(Options.WINDOW_X);
+        setY(Options.WINDOW_Y);
 
-        setVisible(true);
+        show();
     }
-
 }

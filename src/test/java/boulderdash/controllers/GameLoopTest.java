@@ -82,6 +82,16 @@ class GameLoopTest {
     }
 
     @Test
+    void missedTicksAreDroppedAfterALongDelay() {
+        long tick = Options.TICK_MILLIS * 1_000_000L;
+
+        assertEquals(0, GameLoop.dueTicks(tick, tick - 1));
+        assertEquals(1, GameLoop.dueTicks(tick, tick));
+        assertEquals(2, GameLoop.dueTicks(tick, 2 * tick));
+        assertEquals(3, GameLoop.dueTicks(tick, 1000 * tick));
+    }
+
+    @Test
     void boulderFallsOnPhysicsTicksOnly() {
         tick(Options.PHYSICS_TICKS - 1);
         assertEquals(ElementType.BOULDER, typeAt(BOULDER_X, BOULDER_Y));

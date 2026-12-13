@@ -1,31 +1,31 @@
 package boulderdash.views;
 
+import boulderdash.Options;
+import boulderdash.models.GameInformationModel;
 import boulderdash.models.LevelModel;
 import boulderdash.utils.Observer;
+import javafx.geometry.Insets;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import org.jetbrains.annotations.NotNull;
-
-import javax.swing.*;
-
 
 /**
  * Information panel element.
  */
-public class InformationPanel extends JPanel implements Observer<String> {
-    private final LevelModel levelModel;
-    private final @NotNull JTextArea text;
+public class InformationPanel extends StackPane implements Observer<String> {
+    private final GameInformationModel gameInformationModel;
+    private final @NotNull Label text = new Label();
 
     public InformationPanel(@NotNull LevelModel levelModel) {
-        this.levelModel = levelModel;
-        text = new JTextArea();
-        text.setEditable(false);
-        this.levelModel.getGameInformationModel().addObserver(this);
+        gameInformationModel = levelModel.getGameInformationModel();
+        gameInformationModel.addObserver(this);
 
-        text.setText(
-                "Score : " + levelModel.getGameInformationModel().getScore() +
-                        "\nRemaining diamonds : " + levelModel.getGameInformationModel().getRemainingDiamonds()
-        );
-
-        add(text);
+        setBackground(Background.fill(Color.WHITE));
+        setPadding(new Insets(Options.SPACING));
+        getChildren().add(text);
+        updateText();
     }
 
     /**
@@ -33,9 +33,11 @@ public class InformationPanel extends JPanel implements Observer<String> {
      */
     @Override
     public void update(@NotNull String notification) {
-        text.setText(
-                "Score : " + levelModel.getGameInformationModel().getScore() +
-                        "\nRemaining diamonds : " + levelModel.getGameInformationModel().getRemainingDiamonds()
-        );
+        updateText();
+    }
+
+    private void updateText() {
+        text.setText("Score : " + gameInformationModel.getScore()
+                + "\nRemaining diamonds : " + gameInformationModel.getRemainingDiamonds());
     }
 }

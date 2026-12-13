@@ -4,7 +4,7 @@ import java.util.List;
 import java.io.IOException;
 import org.jetbrains.annotations.NotNull;
 
-import javax.swing.*;
+import javafx.scene.control.ComboBox;
 
 /**
  * Level selector helper
@@ -36,7 +36,10 @@ public final class LevelSelectorHelper {
      *
      * @return Level list selector
      */
-    public static @NotNull JComboBox<String> createLevelList() {
-        return new JComboBox<>(listAvailableLevels());
+    public static @NotNull ComboBox<String> createLevelList() {
+        ComboBox<String> levelList = new ComboBox<>();
+        levelList.getItems().addAll(listAvailableLevels());
+        levelList.getSelectionModel().selectFirst();
+        return levelList;
     }
 }

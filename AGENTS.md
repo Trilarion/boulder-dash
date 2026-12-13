@@ -1,20 +1,21 @@
 # Agent instructions
 
-Boulder Dash game in Java, using Swing. The rules, mechanics and architecture are described in
+Boulder Dash game in Java, using JavaFX. The rules, mechanics and architecture are described in
 [docs/overview.md](docs/overview.md).
 
 ## Requirements
 
 - JDK 21. The Gradle toolchain in `build.gradle` asks for exactly this version.
 - No Gradle installation: use the wrapper, `gradlew.bat` on Windows and `./gradlew` elsewhere.
-- The JLayer MP3 library is included as `libs/jl1.0.1.jar`.
+- JavaFX 21 is downloaded by Gradle. Later JavaFX versions than 23 need a newer JDK than 21.
 
 ## Run
 
 - Start the game: `./gradlew run`. It opens windows and plays music.
 - Create a runnable distribution: `./gradlew installDist`, then start the script in
   `build/install/Boulder Dash/bin`.
-- Create a jar that includes JLayer: `./gradlew jar`, then `java -jar "build/libs/Boulder Dash-1.0.jar"`.
+- Create a jar that includes JavaFX: `./gradlew jar`, then `java -jar "build/libs/Boulder Dash-1.0.jar"`.
+  It only runs on the platform it was built on.
 - Saved levels go to `~/.boulderdash/levels`. To use another folder with the distribution, set
   `JAVA_OPTS=-Dboulderdash.levels.dir=<folder>`.
 
@@ -25,8 +26,9 @@ Boulder Dash game in Java, using Swing. The rules, mechanics and architecture ar
 - Run one test class: `./gradlew test --tests '*LevelStoreTest'`
 - The report is in `build/reports/tests/test/index.html`.
 
-Tests use JUnit 6, are in `src/test/java` and run headless, so they cannot create windows. They must not
-play sound, and they must not write to the real level folder: use a temporary directory.
+Tests use JUnit 6, are in `src/test/java` and run without a started JavaFX application, so they cannot create
+windows. They must not play sound, and they must not write to the real level folder: use a temporary
+directory.
 
 ## Documentation
 

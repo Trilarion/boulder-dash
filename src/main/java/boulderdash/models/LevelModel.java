@@ -11,7 +11,7 @@ import boulderdash.helpers.ModelConvertHelper;
 import boulderdash.utils.Observable;
 import org.jetbrains.annotations.Nullable;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
 import java.util.Objects;
 
 /**
@@ -323,7 +323,7 @@ public class LevelModel extends Observable<String> {
      * @param y Block vertical position
      * @return Image at given positions
      */
-    public BufferedImage getImage(int x, int y) {
+    public Image getImage(int x, int y) {
         DisplayableElementModel elementModel = getDisplayableElement(x, y);
 
         return Objects.requireNonNullElseGet(elementModel, DirtModel::new).getSprite();
@@ -335,7 +335,7 @@ public class LevelModel extends Observable<String> {
      *
      * @return Cursor image
      */
-    public BufferedImage getCursorImage() {
+    public Image getCursorImage() {
 
         if (cursorModel == null) {
             cursorModel = new CursorModel();

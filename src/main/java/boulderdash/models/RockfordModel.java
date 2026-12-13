@@ -4,7 +4,7 @@ import boulderdash.helpers.Sound;
 import boulderdash.Options;
 import org.jetbrains.annotations.Nullable;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
 import java.util.ArrayList;
 
 /**
@@ -28,10 +28,10 @@ public class RockfordModel extends DisplayableElementModel {
     /**
      * Maps the sub images of the sprite file
      */
-    private static ArrayList<BufferedImage> framesBlinking;
-    private static ArrayList<BufferedImage> framesRunningLeft;
-    private static ArrayList<BufferedImage> framesRunningRight;
-    private static ArrayList<BufferedImage> framesRunningUpOrDown;
+    private static ArrayList<Image> framesBlinking;
+    private static ArrayList<Image> framesRunningLeft;
+    private static ArrayList<Image> framesRunningRight;
+    private static ArrayList<Image> framesRunningUpOrDown;
 
     /*
       Static dataset

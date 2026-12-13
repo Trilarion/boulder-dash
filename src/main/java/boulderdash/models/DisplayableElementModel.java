@@ -7,8 +7,8 @@ import java.io.InputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
+import javafx.scene.image.WritableImage;
 import java.io.IOException;
 
 /**
@@ -38,7 +38,7 @@ public abstract class DisplayableElementModel {
     private boolean animate;
     private boolean impactExplosive;
     private int priority;
-    private @Nullable BufferedImage sprite;
+    private @Nullable Image sprite;
     private boolean falling;
     private boolean convertible;
     private Sound collideSound;
@@ -176,7 +176,7 @@ public abstract class DisplayableElementModel {
      *
      * @return Sprite object
      */
-    public BufferedImage getSprite() {
+    public Image getSprite() {
         return sprite;
     }
 
@@ -185,7 +185,7 @@ public abstract class DisplayableElementModel {
      *
      * @param sprite Sprite object
      */
-    public void setSprite(BufferedImage sprite) {
+    public void setSprite(Image sprite) {
         this.sprite = sprite;
     }
 
@@ -195,12 +195,16 @@ public abstract class DisplayableElementModel {
      * @param spriteName Sprite name
      * @return Sprite object
      */
-    public @NotNull BufferedImage loadSprite(String spriteName) {
+    public @NotNull Image loadSprite(String spriteName) {
         String path = IMAGE_DIRECTORY + spriteName + IMAGE_EXTENSION;
 
         try (InputStream inputStream = DisplayableElementModel.class.getResourceAsStream(path)) {
             Objects.requireNonNull(inputStream, "Image not found > " + path);
-            sprite = Objects.requireNonNull(ImageIO.read(inputStream), "Not an image > " + path);
+            Image image = new Image(inputStream);
+            if (image.isError()) {
+                throw new IOException("Not an image > " + path, image.getException());
+            }
+            sprite = image;
         } catch (IOException e) {
             throw new UncheckedIOException("Image could not be read > " + path, e);
         }
@@ -218,8 +222,8 @@ public abstract class DisplayableElementModel {
      * @param height      Sub image height on sprite sheet
      * @return Target sub image
      */
-    public BufferedImage grabSprite(@NotNull BufferedImage spriteSheet, int x, int y, int width, int height) {
-        BufferedImage subImage = spriteSheet.getSubimage(x, y, width, height);
+    public Image grabSprite(@NotNull Image spriteSheet, int x, int y, int width, int height) {
+        Image subImage = new WritableImage(spriteSheet.getPixelReader(), x, y, width, height);
 
         sprite = subImage;
         return subImage;

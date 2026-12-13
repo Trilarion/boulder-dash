@@ -1,6 +1,7 @@
 package boulderdash.views;
 
-import java.awt.*;
+import javafx.scene.image.Image;
+
 import java.util.Objects;
 
 /**
@@ -13,6 +14,6 @@ final class AppIcon {
     }
 
     static Image load() {
-        return Toolkit.getDefaultToolkit().getImage(Objects.requireNonNull(AppIcon.class.getResource(PATH), "Image not found > " + PATH));
+        return new Image(Objects.requireNonNull(AppIcon.class.getResource(PATH), "Image not found > " + PATH).toExternalForm());
     }
 }

@@ -3,7 +3,8 @@ package boulderdash.models;
 import boulderdash.helpers.Sound;
 import org.junit.jupiter.api.Test;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
+import javafx.scene.image.WritableImage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,7 +65,7 @@ class DisplayableElementModelTest {
     @Test
     void setSpriteStoresTheImage() {
         DisplayableElementModel model = element(false);
-        BufferedImage image = new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB);
+        Image image = new WritableImage(4, 4);
 
         model.setSprite(image);
 
@@ -74,9 +75,9 @@ class DisplayableElementModelTest {
     @Test
     void grabSpriteCutsSubImageAndStoresItAsSprite() {
         DisplayableElementModel model = element(false);
-        BufferedImage sheet = new BufferedImage(32, 16, BufferedImage.TYPE_INT_ARGB);
+        Image sheet = new WritableImage(32, 16);
 
-        BufferedImage grabbed = model.grabSprite(sheet, 16, 0, 16, 16);
+        Image grabbed = model.grabSprite(sheet, 16, 0, 16, 16);
 
         assertEquals(16, grabbed.getWidth());
         assertEquals(16, grabbed.getHeight());

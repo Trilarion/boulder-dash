@@ -4,7 +4,7 @@ import boulderdash.Options;
 import boulderdash.helpers.Sound;
 import org.jetbrains.annotations.NotNull;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
 import java.util.ArrayList;
 
 
@@ -40,7 +40,7 @@ public class MagicWallModel extends DisplayableElementModel {
      * Stores the frames
      * Used for the sprites
      */
-    private ArrayList<BufferedImage> framesMagicWall;
+    private ArrayList<Image> framesMagicWall;
     private long previousTime;
     private int currentFrame;
 

@@ -10,17 +10,10 @@ import boulderdash.views.GameView;
 import boulderdash.views.MenuView;
 import org.jetbrains.annotations.NotNull;
 
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
 /**
  * Creates the view and the game loop of a game, and handles the buttons of the game view.
  */
-public class GameController implements ActionListener {
-    public static final String PAUSE_COMMAND = "pause";
-    public static final String RESTART_COMMAND = "restart";
-    public static final String MENU_COMMAND = "menu";
-
+public class GameController {
     private final AudioLoadHelper audioLoadHelper;
     private final MenuView menuView;
     private final NavigationBetweenViewController navigationBetweenViewController;
@@ -69,54 +62,42 @@ public class GameController implements ActionListener {
     private void stopGame() {
         gameLoop.stop();
         levelModel.stop();
-        gameView.dispose();
+        gameView.close();
     }
 
     /**
-     * Handles the 'action performed' event
-     *
-     * @param event Action event
+     * Pauses the game or continues it
      */
-    public void actionPerformed(@NotNull ActionEvent event) {
-        switch (event.getActionCommand()) {
-            case PAUSE_COMMAND:
-                levelModel.setGamePaused(!levelModel.getGamePaused());
-
-                gameView.getGameFieldView().grabFocus();
-                break;
-
-            case RESTART_COMMAND:
-                if (restartGame()) {
-                    audioLoadHelper.playSound(Sound.NEW);
-                }
-                gameView.getGameFieldView().grabFocus();
-                break;
-
-            case MENU_COMMAND:
-                menuView.setVisible(true);
-                audioLoadHelper.startMusic(AudioLoadHelper.GAME_MUSIC);
-                stopGame();
-                break;
-        }
+    public void togglePause() {
+        levelModel.setGamePaused(!levelModel.getGamePaused());
+        gameView.getGameFieldView().requestFocus();
     }
 
     /**
-     * Starts the current level again
-     *
-     * @return False if the level could not be loaded again, the current game then stays open
+     * Starts the current level again. If it cannot be loaded again, the current game stays open.
      */
-    private boolean restartGame() {
+    public void restart() {
         LevelModel nextLevelModel;
         try {
             nextLevelModel = new LevelModel(navigationBetweenViewController.getPickedLevelIdentifier(), audioLoadHelper);
         } catch (LevelLoadException e) {
             ErrorReporter.report("The level could not be restarted", e);
-            return false;
+            gameView.getGameFieldView().requestFocus();
+            return;
         }
         stopGame();
         startGame(nextLevelModel);
-        gameView.setVisible(true);
-        return true;
+        gameView.show();
+        audioLoadHelper.playSound(Sound.NEW);
+    }
+
+    /**
+     * Leaves the game and goes back to the menu
+     */
+    public void showMenu() {
+        menuView.show();
+        audioLoadHelper.startMusic(AudioLoadHelper.GAME_MUSIC);
+        stopGame();
     }
 
     /**
@@ -129,17 +110,9 @@ public class GameController implements ActionListener {
     }
 
     /**
-     * Gets the audio load helper instance
-     */
-    public AudioLoadHelper getAudioLoadHelper() {
-        return audioLoadHelper;
-    }
-
-    /**
      * Return the game view
      */
     public GameView getGameView() {
         return gameView;
     }
-
 }

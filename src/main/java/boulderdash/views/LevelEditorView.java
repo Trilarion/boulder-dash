@@ -7,90 +7,72 @@ import boulderdash.controllers.LevelEditorController;
 import boulderdash.controllers.NavigationBetweenViewController;
 import boulderdash.helpers.LevelSelectorHelper;
 import boulderdash.models.LevelModel;
+import boulderdash.ui.UIHelper;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.ComboBox;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import javax.swing.*;
-import java.awt.*;
 
 /**
  * Specifies the level editor view.
  */
-public class LevelEditorView extends JFrame {
-    private static final int WIDTH_PIXELS = 984;
-    private static final int HEIGHT_PIXELS = 454;
+public class LevelEditorView extends Stage {
     private final NavigationBetweenViewController nav;
     private final @NotNull LevelEditorGroundView fieldPanel;
-    private final JComboBox<String> menuLevelSelector;
+    private final ComboBox<String> menuLevelSelector;
     private @Nullable String selectedLevel;
     // level picked in the selector that could not be loaded, the editor still shows the previous one
     private @Nullable String unloadableLevel;
-    private LevelEditorController levelEditorController;
-    private LevelModel levelModel;
 
     private String pickedBlockValue;
 
     public LevelEditorView(LevelEditorController levelEditorController, LevelModel levelModel, NavigationBetweenViewController nav) {
-        this.levelEditorController = levelEditorController;
-        this.levelModel = levelModel;
         this.nav = nav;
 
         // initializes the view layout
-        setFocusable(true);
-        setVisible(false);
-        setResizable(false);
-        setSize(WIDTH_PIXELS, HEIGHT_PIXELS);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle(Options.TITLE_PREFIX + "Level Editor");
+        getIcons().add(AppIcon.load());
+        UIHelper.exitOnClose(this);
 
-        setIconImage(AppIcon.load());
-        // Creates the view layout
-        // List of levels
+        // List of levels. Nothing is selected for a new level, so that every level can be picked.
         menuLevelSelector = LevelSelectorHelper.createLevelList();
-        menuLevelSelector.addActionListener(e -> menuLevelSelectorChanged());
+        menuLevelSelector.getSelectionModel().clearSelection();
+        menuLevelSelector.setOnAction(e -> menuLevelSelectorChanged());
 
         // Field + select panels
-        fieldPanel = new LevelEditorGroundView(this.levelModel, this);
-        JPanel selectPanel = new JPanel();
-
-        AssetsLevelEditorComponent assetsComponent = new AssetsLevelEditorComponent(this);
-        JPanel actionsComponent = new JPanel();
+        fieldPanel = new LevelEditorGroundView(levelModel, this);
+        menuLevelSelector.setOnHidden(e -> fieldPanel.requestFocus());
 
         // Add actions
-        actionsComponent.add(menuLevelSelector);
-        actionsComponent.add(createButton(LevelEditorController.SAVE_COMMAND, "Save"));
-        actionsComponent.add(createButton(LevelEditorController.DELETE_COMMAND, "Delete"));
-        actionsComponent.add(createButton(LevelEditorController.NEW_COMMAND, "New level"));
-        actionsComponent.add(createButton(LevelEditorController.MENU_COMMAND, "Menu"));
-        actionsComponent.add(createButton(LevelEditorController.HELP_COMMAND, "Help"));
+        HBox actionsComponent = new HBox(Options.SPACING,
+                menuLevelSelector,
+                UIHelper.createButton("Save", levelEditorController::save),
+                UIHelper.createButton("Delete", levelEditorController::delete),
+                UIHelper.createButton("New level", levelEditorController::newLevel),
+                UIHelper.createButton("Menu", levelEditorController::showMenu),
+                UIHelper.createButton("Help", levelEditorController::showHelp));
+        actionsComponent.setPadding(new Insets(Options.SPACING));
+        // the arrow keys and space belong to the game field
+        actionsComponent.getChildren().forEach(node -> node.setFocusTraversable(false));
 
-        // Add select panel subcomponents
-        selectPanel.setLayout(new BoxLayout(selectPanel, BoxLayout.Y_AXIS));
-
-        selectPanel.add(assetsComponent);
-        selectPanel.add(actionsComponent);
+        VBox selectPanel = new VBox(new AssetsLevelEditorComponent(this), actionsComponent);
+        selectPanel.setAlignment(Pos.CENTER);
 
         // Add top components
-        add(fieldPanel, BorderLayout.CENTER);
-        add(selectPanel, BorderLayout.WEST);
+        BorderPane root = new BorderPane(fieldPanel);
+        root.setLeft(selectPanel);
 
-        fieldPanel.grabFocus();
-    }
+        // the window takes the size of its content and is centered
+        setScene(new Scene(root));
+        setResizable(false);
 
-    /**
-     * Creates the given button
-     *
-     * @param id   Button identifier
-     * @param name Button name
-     * @return Created button
-     */
-    public @NotNull JButton createButton(String id, String name) {
-        JButton button = new JButton(name);
-        button.addActionListener(levelEditorController);
-        button.setActionCommand(id);
-
-        return button;
+        fieldPanel.requestFocus();
     }
 
     /**
@@ -121,9 +103,9 @@ public class LevelEditorView extends JFrame {
     }
 
     /**
-     * Change opened level
+     * Opens a level in a new editor window and closes this one
      *
-     * @param selectedLevelValue Selected level value
+     * @param selectedLevelValue Level to open, null for a new one
      * @return False if the level could not be loaded, the current one then stays open
      */
     public boolean openedLevelChange(@Nullable String selectedLevelValue) {
@@ -144,18 +126,14 @@ public class LevelEditorView extends JFrame {
 
         pickedLevelModel.setShowCursor(true);
         pickedLevelModel.setMode(LevelModel.Mode.EDITOR);
-        levelModel = pickedLevelModel;
 
         // Hide old view
-        levelEditorController.getLevelEditorView().dispose();
+        close();
 
-        levelEditorController = new LevelEditorController(levelModel, nav);
-
-        levelEditorController.getLevelEditorView().selectedLevel = selectedLevelValue;
-        levelEditorController.getLevelEditorView().setVisible(true);
-        levelEditorController.getLevelEditorView().fieldPanel.grabFocus();
-
-        levelEditorController.getLevelEditorView().menuLevelSelector.setSelectedItem(selectedLevelValue);
+        LevelEditorView nextView = new LevelEditorController(pickedLevelModel, nav).getLevelEditorView();
+        nextView.selectedLevel = selectedLevelValue;
+        nextView.menuLevelSelector.setValue(selectedLevelValue);
+        nextView.show();
         return true;
     }
 
@@ -163,7 +141,7 @@ public class LevelEditorView extends JFrame {
      * Menu level selector change handler
      */
     private void menuLevelSelectorChanged() {
-        String selectedLevelValue = (String) menuLevelSelector.getSelectedItem();
+        String selectedLevelValue = menuLevelSelector.getValue();
 
         unloadableLevel = null;
 

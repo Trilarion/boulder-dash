@@ -2,7 +2,7 @@ package boulderdash.models;
 
 import org.junit.jupiter.api.Test;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,7 +12,7 @@ class RockfordModelAnimationTest {
     void speedIsOneHundredMillisecondsByDefault() {
         RockfordModel rockford = new RockfordModel();
         rockford.startRunningLeft();
-        BufferedImage before = rockford.getSprite();
+        Image before = rockford.getSprite();
 
         rockford.update(99);
         assertSame(before, rockford.getSprite());
@@ -26,7 +26,7 @@ class RockfordModelAnimationTest {
         RockfordModel rockford = new RockfordModel();
         rockford.setSpeed(50);
         rockford.startRunningRight();
-        BufferedImage before = rockford.getSprite();
+        Image before = rockford.getSprite();
 
         rockford.update(49);
         assertSame(before, rockford.getSprite());
@@ -38,7 +38,7 @@ class RockfordModelAnimationTest {
     @Test
     void standingStillBlinks() {
         RockfordModel rockford = new RockfordModel();
-        BufferedImage before = rockford.getSprite();
+        Image before = rockford.getSprite();
 
         rockford.update(100);
 
@@ -62,7 +62,7 @@ class RockfordModelAnimationTest {
     void runningUpHasOnlyOneFrameSoTheSpriteDoesNotChange() {
         RockfordModel rockford = new RockfordModel();
         rockford.startRunningUp();
-        BufferedImage before = rockford.getSprite();
+        Image before = rockford.getSprite();
 
         rockford.update(100);
         rockford.update(200);
@@ -74,7 +74,7 @@ class RockfordModelAnimationTest {
     void startStayingRestartsTheBlinkAnimation() {
         RockfordModel rockford = new RockfordModel();
         rockford.startStaying();
-        BufferedImage firstBlink = advanceOneFrame(rockford, 100);
+        Image firstBlink = advanceOneFrame(rockford, 100);
         rockford.update(200);
 
         rockford.startRunningRight();
@@ -86,7 +86,7 @@ class RockfordModelAnimationTest {
                 "staying again starts the blink cycle from its first frame");
     }
 
-    private static BufferedImage advanceOneFrame(RockfordModel rockford, long time) {
+    private static Image advanceOneFrame(RockfordModel rockford, long time) {
         rockford.update(time);
         return rockford.getSprite();
     }

@@ -4,7 +4,7 @@ import boulderdash.helpers.Sound;
 import boulderdash.Options;
 import org.jetbrains.annotations.NotNull;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
 import java.util.ArrayList;
 
 /**
@@ -35,7 +35,7 @@ public class DiamondModel extends DisplayableElementModel {
     private long previousTime;
     private int currentFrame;
     private long speed;
-    private ArrayList<BufferedImage> framesDiamond;
+    private ArrayList<Image> framesDiamond;
 
 
     public DiamondModel() {

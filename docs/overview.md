@@ -120,19 +120,19 @@ contain an exit door.
 
 ## Architecture
 
-The game is a Java 21 Swing application, built with Gradle. It follows a model-view-controller layout.
+The game is a Java 21 JavaFX application, built with Gradle. It follows a model-view-controller layout.
 The code is in `src/main/java/boulderdash`.
 
 - **`models`:** the grid (`LevelModel`), one class per element, `ElementType`, score and diamond count.
-- **`views`:** Swing windows and panels.
+- **`views`:** JavaFX windows and panels.
 - **`controllers`:** input handling, navigation between windows, movement and physics.
 - **`helpers`:** loading, saving and locating levels, audio, error reporting.
-- **`bridges`:** playback through the JLayer MP3 library.
 - **`exceptions`:** checked exceptions.
 - **`utils`:** a small typed `Observer` and `Observable`.
-- **`ui`:** opens the win and lose windows.
+- **`ui`:** opens the win and lose windows and message dialogs, creates buttons.
 
-`Game` is the entry point, and `Options` holds the game settings. Images, sounds and bundled levels are
+`Game` is the entry point and launches `BoulderDashApplication`, the JavaFX application, which opens the menu.
+`Options` holds the game settings. Images, sounds and bundled levels are
 in `src/main/resources`.
 
 ### Flow
@@ -143,7 +143,8 @@ and `GameLoop`. Views observe the models and repaint when notified.
 
 ### Game loop and threads
 
-A game runs entirely on the Swing event thread. `GameLoop` uses a Swing timer that ticks every 25 ms. In
+A game runs entirely on the JavaFX thread. `GameLoop` uses an `AnimationTimer` and ticks every 25 ms. If it is
+late, it makes up for at most two ticks and drops the others, so that the game does not jump ahead. In
 each tick it does these, in this order:
 
 - **`RockfordUpdateController`**, every 4th tick (100 ms): applies Rockford's latest move from the keyboard.
@@ -155,7 +156,8 @@ Nothing changes while the game is paused. Once the game is won or lost, the loop
 that the final state can be seen, then stops and opens the win or lose window once. **Restart** and
 **Menu** stop the loop without a result. The tick counts are in `Options`.
 
-Each sound plays on its own thread.
+Music and sound effects are played by JavaFX in the background. On Linux, this needs the FFmpeg libraries of the
+system.
 
 ### Errors
 
@@ -167,4 +169,4 @@ A level that cannot be loaded raises `LevelLoadException`. Sound failures are on
 - The editor cannot place empty space and cannot make a boulder convertible, so magic walls in a new level
   only make boulders disappear.
 - The exit can appear somewhere Rockford cannot reach.
-- The windows have a fixed size, made for levels of 25×25.
+- The windows take the size of the level and cannot be resized, so a very large level does not fit on the screen.

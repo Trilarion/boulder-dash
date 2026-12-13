@@ -2,7 +2,7 @@ package boulderdash.models;
 
 import org.junit.jupiter.api.Test;
 
-import java.awt.image.BufferedImage;
+import javafx.scene.image.Image;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,7 +18,7 @@ class DiamondModelTest {
         DiamondModel diamond = new DiamondModel();
 
         diamond.update(1);
-        BufferedImage firstFrame = diamond.getSprite();
+        Image firstFrame = diamond.getSprite();
         diamond.update(2);
 
         assertNotSame(firstFrame, diamond.getSprite());
@@ -30,13 +30,13 @@ class DiamondModelTest {
 
         // Frame 1 is the first frame the animation shows after construction.
         diamond.update(1);
-        BufferedImage firstFrame = diamond.getSprite();
+        Image firstFrame = diamond.getSprite();
 
         // Frames 2..7 play; the sprite is then the last of the 8 frames.
         for (long t = 2; t <= 7; t++) {
             diamond.update(t);
         }
-        BufferedImage lastFrame = diamond.getSprite();
+        Image lastFrame = diamond.getSprite();
         assertNotSame(firstFrame, lastFrame);
 
         // The overflowing step must not throw and keeps the last frame on screen.

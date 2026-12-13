@@ -3,64 +3,53 @@ package boulderdash.views;
 import boulderdash.Options;
 import boulderdash.controllers.GameController;
 import boulderdash.models.LevelModel;
+import boulderdash.ui.UIHelper;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
-
-import javax.swing.*;
-import java.awt.*;
 
 /**
  * Specifies the game view itself.
  */
-public class GameView extends JFrame {
+public class GameView extends Stage {
     private final @NotNull GameGroundView gameGroundView;
 
     /**
      * @param gameController Game controller
      * @param levelModel     Level model
      */
-    public GameView(GameController gameController, @NotNull LevelModel levelModel) {
-
-        setVisible(false);
-        setResizable(false);
-
-        // UI parameters
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setBounds(Options.WINDOW_X, Options.WINDOW_Y, Options.WINDOW_WIDTH, Options.WINDOW_HEIGHT);
-
-        // App parameters
+    public GameView(@NotNull GameController gameController, @NotNull LevelModel levelModel) {
         setTitle(Options.TITLE_PREFIX + "Game");
-
-        setIconImage(AppIcon.load());
+        getIcons().add(AppIcon.load());
+        UIHelper.exitOnClose(this);
 
         // view layout
         gameGroundView = new GameGroundView(gameController, levelModel);
-        @NotNull JPanel actionPanel = new JPanel();
-        JPanel informationPanel = new InformationPanel(levelModel);
-        informationPanel.setBackground(Color.white);
 
+        HBox actionPanel = new HBox(Options.SPACING,
+                UIHelper.createButton("Restart", gameController::restart),
+                UIHelper.createButton("Pause", gameController::togglePause),
+                UIHelper.createButton("Menu", gameController::showMenu));
+        actionPanel.setAlignment(Pos.CENTER);
+        actionPanel.setPadding(new Insets(Options.SPACING));
+        // the arrow keys and space belong to the game field
+        actionPanel.getChildren().forEach(node -> node.setFocusTraversable(false));
 
-        // Add some buttons on the informationPanel
-        JButton button2 = new JButton("Restart");
-        button2.addActionListener(gameController);
-        button2.setActionCommand(GameController.RESTART_COMMAND);
+        BorderPane root = new BorderPane(gameGroundView);
+        root.setTop(new InformationPanel(levelModel));
+        root.setBottom(actionPanel);
 
-        actionPanel.add(button2);
-        JButton button1 = new JButton("Pause");
-        button1.addActionListener(gameController);
-        button1.setActionCommand(GameController.PAUSE_COMMAND);
+        // the window takes the size of its content
+        setScene(new Scene(root));
+        setResizable(false);
+        setX(Options.WINDOW_X);
+        setY(Options.WINDOW_Y);
 
-        actionPanel.add(button1);
-        JButton button = new JButton("Menu");
-        button.addActionListener(gameController);
-        button.setActionCommand(GameController.MENU_COMMAND);
-
-        actionPanel.add(button);
-
-        add(actionPanel, BorderLayout.SOUTH);
-        add(informationPanel, BorderLayout.NORTH);
-        add(gameGroundView, BorderLayout.CENTER);
-
-        gameGroundView.grabFocus();
+        gameGroundView.requestFocus();
     }
 
     /**
@@ -71,5 +60,4 @@ public class GameView extends JFrame {
     public GameGroundView getGameFieldView() {
         return gameGroundView;
     }
-
 }

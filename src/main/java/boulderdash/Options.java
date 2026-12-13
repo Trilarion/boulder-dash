@@ -52,12 +52,15 @@ public final class Options {
     public static final int FRAME_DURATION_MILLIS = 100;
 
     /**
-     * Position and size of the main windows
+     * Position of the main windows
      */
     public static final int WINDOW_X = 100;
     public static final int WINDOW_Y = 100;
-    public static final int WINDOW_WIDTH = 432;
-    public static final int WINDOW_HEIGHT = 536;
+
+    /**
+     * Space between and around buttons and texts (pixels)
+     */
+    public static final int SPACING = 8;
 
     /**
      * Start of every window title

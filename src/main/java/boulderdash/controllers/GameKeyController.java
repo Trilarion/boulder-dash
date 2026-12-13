@@ -1,16 +1,14 @@
 package boulderdash.controllers;
 
-import boulderdash.models.DisplayableElementModel;
 import boulderdash.models.LevelModel;
+import boulderdash.models.RockfordModel;
+import javafx.scene.input.KeyEvent;
 import org.jetbrains.annotations.NotNull;
-
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
 
 /**
  * Manages the key-events controller.
  */
-public class GameKeyController implements KeyListener {
+public class GameKeyController {
     private final LevelModel levelModel;
     private final @NotNull RockfordUpdateController rockfordUpdateController;
 
@@ -29,52 +27,35 @@ public class GameKeyController implements KeyListener {
      * @param e Key event
      */
     public void keyPressed(@NotNull KeyEvent e) {
-        int keyCode = e.getKeyCode();
+        RockfordModel rockford = levelModel.getRockford();
 
-        switch (keyCode) {
-            // Direction: UP
-            case KeyEvent.VK_UP:
-                DisplayableElementModel upElement = levelModel.getGroundLevelModel()[levelModel.getRockfordPositionX()][levelModel.getRockfordPositionY() - 1];
+        switch (e.getCode()) {
+            case UP -> move(0, -1, rockford::startRunningUp);
+            case DOWN -> move(0, 1, rockford::startRunningDown);
+            case LEFT -> move(-1, 0, rockford::startRunningLeft);
+            case RIGHT -> move(1, 0, rockford::startRunningRight);
+            default -> {
+            }
+        }
 
-                if (upElement.getPriority() < levelModel.getRockford().getPriority()) {
-                    rockfordUpdateController.moveRockford(levelModel.getRockfordPositionX(), levelModel.getRockfordPositionY() - 1);
-                    levelModel.getRockford().startRunningUp();
-                }
+        // otherwise the arrow keys would also move the keyboard focus
+        e.consume();
+    }
 
-                break;
+    /**
+     * Moves Rockford, if nothing is in the way
+     *
+     * @param dx           Horizontal step
+     * @param dy           Vertical step
+     * @param startRunning Starts the animation in this direction
+     */
+    private void move(int dx, int dy, Runnable startRunning) {
+        int x = levelModel.getRockfordPositionX() + dx;
+        int y = levelModel.getRockfordPositionY() + dy;
 
-            // Direction: DOWN
-            case KeyEvent.VK_DOWN:
-                DisplayableElementModel downElement = levelModel.getGroundLevelModel()[levelModel.getRockfordPositionX()][levelModel.getRockfordPositionY() + 1];
-
-                if (downElement.getPriority() < levelModel.getRockford().getPriority()) {
-                    rockfordUpdateController.moveRockford(levelModel.getRockfordPositionX(), levelModel.getRockfordPositionY() + 1);
-                    levelModel.getRockford().startRunningDown();
-                }
-
-                break;
-
-            // Direction: LEFT
-            case KeyEvent.VK_LEFT:
-                DisplayableElementModel leftElement = levelModel.getGroundLevelModel()[levelModel.getRockfordPositionX() - 1][levelModel.getRockfordPositionY()];
-
-                if (leftElement.getPriority() < levelModel.getRockford().getPriority()) {
-                    rockfordUpdateController.moveRockford(levelModel.getRockfordPositionX() - 1, levelModel.getRockfordPositionY());
-                    levelModel.getRockford().startRunningLeft();
-                }
-
-                break;
-
-            // Direction: RIGHT
-            case KeyEvent.VK_RIGHT:
-                DisplayableElementModel rightElement = levelModel.getGroundLevelModel()[levelModel.getRockfordPositionX() + 1][levelModel.getRockfordPositionY()];
-
-                if (rightElement.getPriority() < levelModel.getRockford().getPriority()) {
-                    rockfordUpdateController.moveRockford(levelModel.getRockfordPositionX() + 1, levelModel.getRockfordPositionY());
-                    levelModel.getRockford().startRunningRight();
-                }
-
-                break;
+        if (levelModel.getGroundLevelModel()[x][y].getPriority() < levelModel.getRockford().getPriority()) {
+            rockfordUpdateController.moveRockford(x, y);
+            startRunning.run();
         }
     }
 
@@ -83,18 +64,7 @@ public class GameKeyController implements KeyListener {
      *
      * @param e Key event
      */
-    @Override
-    public void keyReleased(KeyEvent e) {
+    public void keyReleased(@NotNull KeyEvent e) {
         levelModel.getRockford().startStaying();
-    }
-
-    /**
-     * Handles the 'key typed' event
-     *
-     * @param e Key event
-     */
-    @Override
-    public void keyTyped(KeyEvent e) {
-        // Do nothing.
     }
 }
