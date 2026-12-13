@@ -1,6 +1,7 @@
 package boulderdash.controllers;
 
 import boulderdash.controllers.GamePlayer.Move;
+import boulderdash.exceptions.LevelLoadException;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -298,6 +299,11 @@ class GameRulesTest {
 
         assertPicture(game, " R.*", "....");
         assertEquals(1, game.remainingDiamonds());
+    }
+
+    @Test
+    void aLevelWithoutRockfordCannotBePlayed() {
+        assertThrows(LevelLoadException.class, () -> GamePlayer.level("*. "));
     }
 
     // pause

@@ -124,10 +124,13 @@ public class LevelModel extends Observable<String> {
     /**
      * Initializes the Rockford position attributes
      */
-    private void initRockford() {
+    private void initRockford() throws LevelLoadException {
         rockfordPositionX = levelLoadHelper.getRockfordPositionX();
         rockfordPositionY = levelLoadHelper.getRockfordPositionY();
         rockford = levelLoadHelper.getRockfordInstance();
+        if (rockford == null) {
+            throw new LevelLoadException("Level " + levelLoadHelper.getLevelId() + " has no Rockford");
+        }
     }
 
     /**

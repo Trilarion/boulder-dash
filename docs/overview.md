@@ -88,6 +88,7 @@ bundled one takes precedence over it.
 - **Delete** removes your saved level. A bundled level cannot be deleted; deleting your changed copy of it
   brings the original back.
 - A level file that cannot be loaded is reported, and can be removed with **Delete**.
+- A level file without Rockford can be opened in the editor, but not be played.
 
 ### File format
 
