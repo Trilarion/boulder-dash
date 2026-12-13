@@ -1,6 +1,5 @@
-package boulderdash.controllers;
+package boulderdash.model;
 
-import boulderdash.controllers.GamePlayer.Move;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -58,8 +57,8 @@ class GameReplayTest {
         int nextKey = 0;
         for (int tick = 0; tick < MAX_TICKS && game.result() == null; tick++) {
             if (tick == nextKey && game.isRunning()) {
-                Move move = random.nextDouble() < RANDOM_MOVES
-                        ? Move.values()[random.nextInt(4)] : towardsTarget(game.picture());
+                Direction move = random.nextDouble() < RANDOM_MOVES
+                        ? Direction.values()[random.nextInt(4)] : towardsTarget(game.picture());
                 if (move == null || random.nextInt(10) == 0) {
                     game.release();
                 } else {
@@ -79,12 +78,12 @@ class GameReplayTest {
 
     private static String line(int tick, GamePlayer game) {
         return tick + " score " + game.score() + " remaining " + game.remainingDiamonds()
-                + " sounds " + game.sounds().size()
+                + " sounds " + game.events().size()
                 + " grid " + Integer.toHexString(String.join("\n", game.picture()).hashCode());
     }
 
     /** First move of a shortest way through dirt and empty space to the exit, or to a diamond if there is none. */
-    private static Move towardsTarget(List<String> picture) {
+    private static Direction towardsTarget(List<String> picture) {
         int width = picture.getFirst().length();
         int height = picture.size();
         String all = String.join("", picture);
@@ -94,15 +93,15 @@ class GameReplayTest {
             return null;
         }
 
-        Move[] firstMove = new Move[all.length()];
+        Direction[] firstMove = new Direction[all.length()];
         boolean[] seen = new boolean[all.length()];
         Deque<Integer> queue = new ArrayDeque<>(List.of(start));
         seen[start] = true;
         while (!queue.isEmpty()) {
             int cell = queue.remove();
-            for (Move move : Move.values()) {
-                int x = cell % width + (move == Move.LEFT ? -1 : move == Move.RIGHT ? 1 : 0);
-                int y = cell / width + (move == Move.UP ? -1 : move == Move.DOWN ? 1 : 0);
+            for (Direction move : Direction.values()) {
+                int x = cell % width + (move == Direction.LEFT ? -1 : move == Direction.RIGHT ? 1 : 0);
+                int y = cell / width + (move == Direction.UP ? -1 : move == Direction.DOWN ? 1 : 0);
                 if (x < 0 || y < 0 || x >= width || y >= height) {
                     continue;
                 }

@@ -1,10 +1,12 @@
-package boulderdash.controllers;
+package boulderdash.model;
 
-import boulderdash.controllers.GamePlayer.Move;
-import boulderdash.exceptions.LevelLoadException;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -86,7 +88,7 @@ class GameRulesTest {
         assertFalse(game.isRunning());
         game.tick(8);
         assertEquals(false, game.result());
-        assertEquals(List.of("DIE"), game.sounds());
+        assertEquals(List.of(GameEvent.ROCKFORD_HIT), game.events());
     }
 
     @Test
@@ -167,7 +169,7 @@ class GameRulesTest {
     void rockfordDigsDirtAndLeavesEmptySpace() throws Exception {
         GamePlayer game = GamePlayer.level("R..");
 
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.tick(MOVE);
 
         assertPicture(game, " R.");
@@ -178,7 +180,7 @@ class GameRulesTest {
         for (char blocker : "#MSo".toCharArray()) {
             GamePlayer game = GamePlayer.level("R" + blocker + ".", "...");
 
-            game.press(Move.RIGHT);
+            game.press(Direction.RIGHT);
             game.tick(MOVE);
 
             assertPicture(game, "R" + blocker + ".", "...");
@@ -186,37 +188,37 @@ class GameRulesTest {
     }
 
     @Test
-    void bumpingIntoAWallMakesOneSoundPerKeyPress() throws Exception {
+    void bumpingIntoAWallIsReportedOncePerKeyPress() throws Exception {
         for (char wall : "#MSE".toCharArray()) {
             GamePlayer game = GamePlayer.level("R" + wall, "..");
 
-            game.press(Move.RIGHT);
-            game.press(Move.RIGHT);
+            game.press(Direction.RIGHT);
+            game.press(Direction.RIGHT);
             game.tick(MOVE);
-            assertEquals(List.of("TOUCH"), game.sounds(), "wall " + wall);
+            assertEquals(List.of(GameEvent.WALL_BUMPED), game.events(), "wall " + wall);
 
             game.release();
-            game.press(Move.RIGHT);
-            assertEquals(List.of("TOUCH", "TOUCH"), game.sounds(), "wall " + wall);
+            game.press(Direction.RIGHT);
+            assertEquals(List.of(GameEvent.WALL_BUMPED, GameEvent.WALL_BUMPED), game.events(), "wall " + wall);
         }
     }
 
     @Test
-    void bumpingIsSilentForBouldersAndWhilePaused() throws Exception {
+    void bumpingIsNotReportedForBouldersAndWhilePaused() throws Exception {
         GamePlayer game = GamePlayer.level("SRo", "...");
 
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.togglePause();
-        game.press(Move.LEFT);
+        game.press(Direction.LEFT);
 
-        assertTrue(game.sounds().isEmpty());
+        assertTrue(game.events().isEmpty());
     }
 
     @Test
     void runningRockfordPushesABoulder() throws Exception {
         GamePlayer game = GamePlayer.level("R.o .", ".....");
 
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.round();
 
         assertPicture(game, " R o.", ".....");
@@ -226,7 +228,7 @@ class GameRulesTest {
     void standingRockfordPushesABoulderNextToHim() throws Exception {
         GamePlayer game = GamePlayer.level("Ro .", "....");
 
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.round();
         assertPicture(game, "R o.", "....");
 
@@ -239,7 +241,7 @@ class GameRulesTest {
     void rockfordPushesToTheLeft() throws Exception {
         GamePlayer game = GamePlayer.level(". o.R", ".....");
 
-        game.press(Move.LEFT);
+        game.press(Direction.LEFT);
         game.round();
 
         assertPicture(game, ".o R ", ".....");
@@ -249,7 +251,7 @@ class GameRulesTest {
     void boulderInFrontOfAnObstacleCannotBePushed() throws Exception {
         GamePlayer game = GamePlayer.level("R.o.", "....");
 
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.round();
 
         assertPicture(game, " Ro.", "....");
@@ -260,11 +262,11 @@ class GameRulesTest {
         // the boulder falls on tick 10, Rockford would move on tick 12
         GamePlayer game = GamePlayer.level(" o.", "R .", "...");
         game.tick(9);
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.tick(3);
 
         assertPicture(game, "  .", "Ro.", "...");
-        assertTrue(game.sounds().isEmpty());
+        assertTrue(game.events().isEmpty());
     }
 
     // diamonds and the exit
@@ -275,14 +277,14 @@ class GameRulesTest {
         GamePlayer game = GamePlayer.level("R*");
         assertEquals(1, game.remainingDiamonds());
 
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.tick(MOVE);
         assertPicture(game, "XR");
         assertEquals(1, game.score());
         assertEquals(0, game.remainingDiamonds());
-        assertEquals(List.of("COIN"), game.sounds());
+        assertEquals(List.of(GameEvent.DIAMOND_COLLECTED), game.events());
 
-        game.press(Move.LEFT);
+        game.press(Direction.LEFT);
         game.tick(MOVE);
         assertPicture(game, "R ");
         assertFalse(game.isRunning());
@@ -294,7 +296,7 @@ class GameRulesTest {
     void noExitWhileDiamondsRemain() throws Exception {
         GamePlayer game = GamePlayer.level("R*.*", "....");
 
-        game.press(Move.RIGHT);
+        game.press(Direction.RIGHT);
         game.tick(MOVE);
 
         assertPicture(game, " R.*", "....");
@@ -303,7 +305,46 @@ class GameRulesTest {
 
     @Test
     void aLevelWithoutRockfordCannotBePlayed() {
-        assertThrows(LevelLoadException.class, () -> GamePlayer.level("*. "));
+        assertThrows(InvalidLevelException.class, () -> GamePlayer.level("*. "));
+    }
+
+    @Test
+    void exitAppearsAnywhereButNotOnRockford() throws Exception {
+        Set<Position> exits = new HashSet<>();
+        for (int seed = 0; seed < 200; seed++) {
+            Level level = GamePlayer.parse("R*   ", "     ");
+            Game game = new Game(level, new Random(seed), event -> { });
+            game.run(Direction.RIGHT);
+            for (int i = 0; i < MOVE; i++) {
+                game.tick();
+            }
+            for (int x = 1; x <= 5; x++) {
+                for (int y = 1; y <= 2; y++) {
+                    if (level.get(x, y).getType() == ElementType.DOOR) {
+                        exits.add(new Position(x, y));
+                    }
+                }
+            }
+            assertEquals(1, level.count(ElementType.DOOR));
+        }
+        // all ten cells, except the one with Rockford
+        assertEquals(9, exits.size());
+        assertFalse(exits.contains(new Position(2, 1)));
+    }
+
+    @Test
+    void furtherDiamondsOpenNoSecondExit() throws Exception {
+        // the boulder becomes an additional diamond
+        GamePlayer game = GamePlayer.level("R* c", "...M", "... ", "....");
+        game.press(Direction.RIGHT);
+        game.round();
+        for (Direction direction : List.of(Direction.DOWN, Direction.DOWN, Direction.RIGHT, Direction.RIGHT)) {
+            game.press(direction);
+            game.tick(MOVE);
+        }
+
+        assertEquals(2, game.score());
+        assertEquals(1, String.join("", game.picture()).chars().filter(c -> c == 88).count());
     }
 
     // pause
@@ -319,5 +360,57 @@ class GameRulesTest {
         game.togglePause();
         game.round();
         assertPicture(game, " R", "o.");
+    }
+    // timing
+
+    @Test
+    void rockfordMovesOnMoveTicksAndBouldersFallOnPhysicsTicks() throws Exception {
+        GamePlayer game = GamePlayer.level("R.o", ".. ");
+        game.press(Direction.RIGHT);
+
+        game.tick(Game.ROCKFORD_TICKS - 1);
+        assertPicture(game, "R.o", ".. ");
+        game.tick(1);
+        assertPicture(game, " Ro", ".. ");
+        game.tick(Game.PHYSICS_TICKS - Game.ROCKFORD_TICKS - 1);
+        assertPicture(game, " Ro", ".. ");
+        game.tick(1);
+        assertPicture(game, " R ", "..o");
+    }
+
+    @Test
+    void resultIsReportedOnceAfterADelayAndNothingMovesAnymore() throws Exception {
+        List<GameEvent> events = new ArrayList<>();
+        Level level = GamePlayer.parse("RX.o", "... ");
+        Game game = new Game(level, new Random(), events::add);
+        game.run(Direction.RIGHT);
+        for (int i = 0; i < Game.ROCKFORD_TICKS + Game.END_TICKS - 1; i++) {
+            game.tick();
+        }
+        assertFalse(game.isRunning());
+        assertTrue(events.isEmpty());
+
+        game.tick();
+        assertEquals(List.of(GameEvent.WON), events);
+
+        for (int i = 0; i < 20; i++) {
+            game.run(Direction.RIGHT);
+            game.tick();
+        }
+        assertEquals(List.of(GameEvent.WON), events);
+        assertEquals(List.of(" R.o", "... "), GamePlayer.picture(level));
+    }
+
+    @Test
+    void theSteelWallAroundTheLevelSurvivesAnExplosion() throws Exception {
+        Level level = GamePlayer.parse("o", " ", "R");
+        Game game = new Game(level, new Random(), event -> { });
+        for (int i = 0; i < 2 * Game.PHYSICS_TICKS; i++) {
+            game.tick();
+        }
+
+        assertFalse(game.isRunning());
+        assertEquals(ElementType.STEEL_WALL, level.get(0, 3).getType());
+        assertEquals(ElementType.STEEL_WALL, level.get(1, 4).getType());
     }
 }
