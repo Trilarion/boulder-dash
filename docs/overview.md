@@ -49,7 +49,8 @@ Boulders and diamonds are updated in steps. In each step one of them does the fi
 1. **Fall** one cell if the cell below is empty.
 2. **Roll** if it lies on a boulder: diagonally down to the left if that cell is empty, otherwise to the
    right if that one is.
-3. **Hit Rockford** if it is falling and he is below. The surrounding 3×3 cells explode and the game is lost.
+3. **Hit Rockford** if it is falling and he is below. The surrounding 3×3 cells explode, except for the
+   steel wall around the level, and the game is lost.
 4. **Enter a magic wall** if it lies on one, see below.
 5. **Smash** what is below if it is falling and that element is a brick wall or a diamond. Both disappear.
 6. **Be pushed** one cell if Rockford is next to it, moving or pressing towards it, and the cell on its other side is
@@ -121,41 +122,56 @@ contain an exit door.
 
 ## Architecture
 
-The game is a Java 21 JavaFX application, built with Gradle. It follows a model-view-controller layout.
+The game is a Java 21 JavaFX application, built with Gradle. It follows the model-view-viewmodel pattern.
 The code is in `src/main/java/boulderdash`.
 
-- **`models`:** the grid (`LevelModel`), one class per element, `ElementType`, score and diamond count.
-- **`views`:** JavaFX windows and panels.
-- **`controllers`:** input handling, navigation between windows, movement and physics.
-- **`helpers`:** loading, saving and locating levels, audio, error reporting.
-- **`exceptions`:** checked exceptions.
-- **`utils`:** a small typed `Observer` and `Observable`.
-- **`ui`:** opens the win and lose windows and message dialogs, creates buttons.
+- **`model`:** levels, the rules of the game and the changes the editor makes. Uses neither JavaFX nor any
+  other package of the game.
+- **`storage`:** loads and saves levels. Uses only `model`.
+- **`client.viewmodel`:** state and actions of the menu, a game and the editor. Uses JavaFX only for properties and
+  observable lists, so that it can be tested without windows.
+- **`client.view`:** the windows. They contain layout, keys and drawing, and only know their view model and the
+  model.
+- **`client.service`:** audio, dialogs, navigation and the game timer. The view models only use the interfaces
+  `AudioService`, `DialogService` and `Navigator`.
+- **`app`:** starts the application and connects everything.
 
-`Game` is the entry point and launches `BoulderDashApplication`, the JavaFX application, which opens the menu.
-`Options` holds the game settings. Images, sounds and bundled levels are
-in `src/main/resources`.
+`ArchitectureTest` checks these dependencies. Images, sounds and bundled levels are in `src/main/resources`.
+
+### Model
+
+- **`Level`:** the grid, with a steel wall around it, name and creation date. Every cell contains an `Element`.
+- **`ElementType`:** the kinds of elements and their fixed properties, for example whether Rockford can enter them.
+- **`Game`:** a game on a level with all the rules. It reports what happens as a `GameEvent`.
+- **`LevelEditor`:** cursor and placement of elements, and what a level needs to be saved.
 
 ### Flow
 
-`NavigationBetweenViewController` switches between menu, game and editor. For a game it creates a
-`LevelModel`, which reads the file through `LevelLoadHelper`, and a `GameController` with its `GameView`
-and `GameLoop`. Views observe the models and repaint when notified.
+`Main` is the entry point and launches `BoulderDashApplication`, the JavaFX application. It creates the services and
+the `WindowNavigator`, which opens the menu.
+
+`WindowNavigator` implements `Navigator`. It creates the windows with their view models, and replaces the menu, a
+game and the editor by each other. The menu exists only once, the others are created every time.
+
+A view calls methods of its view model when the user does something, and observes its properties. The grid is not
+observed cell by cell: the view model increases a revision number when something has changed, and the view then draws
+the whole level.
 
 ### Game loop and threads
 
-A game runs entirely on the JavaFX thread. `GameLoop` uses an `AnimationTimer` and ticks every 25 ms. If it is
-late, it makes up for at most two ticks and drops the others, so that the game does not jump ahead. In
-each tick it does these, in this order:
+A game runs entirely on the JavaFX thread. `GameTimer` uses an `AnimationTimer` and ticks every 25 ms while the game
+window is open. If it is late, it makes up for at most two ticks and drops the others, so that the game does not jump
+ahead. In each tick, `Game` does these, in this order:
 
-- **`RockfordUpdateController`**, every 4th tick (100 ms): applies Rockford's latest move from the keyboard.
-- **`BoulderAndDiamondController`**, every 10th tick (250 ms): falling, rolling, pushing, magic and
-  expanding walls.
-- **`LevelModel`**, every tick: animates the sprites and triggers repainting.
+- Every 4th tick (100 ms): the latest move of Rockford. It is dropped if something has moved into the way since the
+  key was pressed.
+- Every 10th tick (250 ms): a round of falling, rolling, pushing, magic and expanding walls.
 
-Nothing changes while the game is paused. Once the game is won or lost, the loop waits 8 ticks (200 ms), so
-that the final state can be seen, then stops and opens the win or lose window once. **Restart** and
-**Menu** stop the loop without a result. The tick counts are in `Options`.
+Then the level is drawn. `Sprites` picks the frame of an animation from the number of ticks, so that no element stores
+its own state for this.
+
+Nothing changes while the game is paused. Once the game is won or lost, `Game` waits 8 ticks (200 ms), so that the
+final state can be seen, then reports the result once, which opens the result window.
 
 Music and sound effects are played by JavaFX in the background. On Linux, this needs the FFmpeg libraries of the
 system.
@@ -163,7 +179,14 @@ system.
 ### Errors
 
 `ErrorReporter` logs errors and shows them in a dialog, including exceptions that nothing else catches.
-A level that cannot be loaded raises `LevelLoadException`. Sound failures are only logged.
+A level that cannot be loaded raises `LevelLoadException`, one that cannot be played or saved `InvalidLevelException`.
+Sound failures are only logged.
+
+### Tests of the rules
+
+`GameRulesTest` checks each rule on a small level drawn as text. `GameReplayTest` plays the bundled levels with an
+automatic player and compares the games with the recordings in `src/test/resources/replay`. After an intended change
+of the rules, copy the new recordings there from `build/replay`.
 
 ## Known limitations
 
