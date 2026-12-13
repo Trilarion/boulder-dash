@@ -43,7 +43,8 @@ public class GameKeyController {
     }
 
     /**
-     * Moves Rockford, if nothing is in the way
+     * Turns Rockford in a direction and moves him, if nothing is in the way. He also turns if there is, as this is
+     * how he pushes a boulder.
      *
      * @param dx           Horizontal step
      * @param dy           Vertical step
@@ -53,9 +54,9 @@ public class GameKeyController {
         int x = levelModel.getRockfordPositionX() + dx;
         int y = levelModel.getRockfordPositionY() + dy;
 
+        startRunning.run();
         if (levelModel.canRockfordEnter(x, y)) {
             rockfordUpdateController.moveRockford(x, y);
-            startRunning.run();
         }
     }
 

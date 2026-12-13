@@ -195,6 +195,19 @@ class GameRulesTest {
     }
 
     @Test
+    void standingRockfordPushesABoulderNextToHim() throws Exception {
+        GamePlayer game = GamePlayer.level("Ro .", "....");
+
+        game.press(Move.RIGHT);
+        game.round();
+        assertPicture(game, "R o.", "....");
+
+        game.release();
+        game.round();
+        assertPicture(game, "R o.", "....");
+    }
+
+    @Test
     void rockfordPushesToTheLeft() throws Exception {
         GamePlayer game = GamePlayer.level(". o.R", ".....");
 

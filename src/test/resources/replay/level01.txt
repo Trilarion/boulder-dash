@@ -289,81 +289,19 @@ game 5
 250 score 1 remaining 2 sounds 1 grid 22b1efb4
 300 score 1 remaining 2 sounds 1 grid e1dedcb3
 350 score 2 remaining 1 sounds 2 grid 4b74be2d
-400 score 2 remaining 1 sounds 2 grid 649bd23d
-450 score 2 remaining 1 sounds 2 grid fc8053d
-500 score 2 remaining 1 sounds 2 grid 6071ffbd
-550 score 2 remaining 1 sounds 2 grid 6071ffbd
-600 score 2 remaining 1 sounds 2 grid f943a399
-650 score 2 remaining 1 sounds 2 grid 8d5525e7
-700 score 2 remaining 1 sounds 2 grid df5b42b5
-750 score 2 remaining 1 sounds 2 grid 9f9494d9
-800 score 2 remaining 1 sounds 2 grid d1e26f59
-850 score 2 remaining 1 sounds 2 grid 9f9494d9
-900 score 2 remaining 1 sounds 2 grid 9f9494d9
-950 score 2 remaining 1 sounds 2 grid a6e68103
-1000 score 2 remaining 1 sounds 2 grid a6e68103
-1050 score 2 remaining 1 sounds 2 grid 18f4a3d1
-1100 score 2 remaining 1 sounds 2 grid 18f4a3d1
-1150 score 2 remaining 1 sounds 2 grid 18f4a3d1
-1200 score 2 remaining 1 sounds 2 grid 18f4a3d1
-1250 score 2 remaining 1 sounds 2 grid 18f4a3d1
-1300 score 2 remaining 1 sounds 2 grid 77de0575
-1350 score 2 remaining 1 sounds 2 grid 77de0575
-1400 score 2 remaining 1 sounds 2 grid 24e6f075
-1450 score 2 remaining 1 sounds 2 grid 247e6dd1
-1500 score 2 remaining 1 sounds 2 grid b3ceb5f5
-1550 score 2 remaining 1 sounds 2 grid dd8d7b75
-1600 score 2 remaining 1 sounds 2 grid dd8d7b75
-1650 score 2 remaining 1 sounds 2 grid dd8d7b75
-1700 score 2 remaining 1 sounds 2 grid 3bebe351
-1750 score 2 remaining 1 sounds 2 grid b3ceb5f5
-1800 score 2 remaining 1 sounds 2 grid 81e41075
-1850 score 2 remaining 1 sounds 2 grid 81e41075
-1900 score 2 remaining 1 sounds 2 grid b3ceb5f5
-1950 score 2 remaining 1 sounds 2 grid b3ceb5f5
-2000 score 2 remaining 1 sounds 2 grid b3ceb5f5
-2050 score 2 remaining 1 sounds 2 grid 81e41075
-2100 score 2 remaining 1 sounds 2 grid 24566e51
-2150 score 2 remaining 1 sounds 2 grid b3ceb5f5
-2200 score 2 remaining 1 sounds 2 grid 5815051f
-2250 score 2 remaining 1 sounds 2 grid e3bff6ed
-2300 score 2 remaining 1 sounds 2 grid c7beb051
-2350 score 2 remaining 1 sounds 2 grid fb3da391
-2400 score 2 remaining 1 sounds 2 grid 9b727e11
-2450 score 2 remaining 1 sounds 2 grid 433ce911
-2500 score 2 remaining 1 sounds 2 grid 433ce911
-2550 score 2 remaining 1 sounds 2 grid bb15d183
-2600 score 2 remaining 1 sounds 2 grid 4c5b4adf
-2650 score 2 remaining 1 sounds 2 grid 77dda6f5
-2700 score 2 remaining 1 sounds 2 grid 77dda6f5
-2750 score 2 remaining 1 sounds 2 grid 77dda6f5
-2800 score 2 remaining 1 sounds 2 grid 1096ba43
-2850 score 2 remaining 1 sounds 2 grid 1c2df3e7
-2900 score 2 remaining 1 sounds 2 grid 1c2df3e7
-2950 score 2 remaining 1 sounds 2 grid 4356ee67
-3000 score 2 remaining 1 sounds 2 grid 4356ee67
-3050 score 2 remaining 1 sounds 2 grid 4356ee67
-3100 score 2 remaining 1 sounds 2 grid 8cc10291
-3150 score 2 remaining 1 sounds 2 grid 8cc10291
-3200 score 2 remaining 1 sounds 2 grid 8cc10291
-3250 score 2 remaining 1 sounds 2 grid ee51d035
-3300 score 2 remaining 1 sounds 2 grid d66b0ab5
-3350 score 2 remaining 1 sounds 2 grid d66b0ab5
-3400 score 2 remaining 1 sounds 2 grid 7901dfb5
-3450 score 2 remaining 1 sounds 2 grid 7901dfb5
-3500 score 2 remaining 1 sounds 2 grid dbc9839f
-result false 4000 score 2 remaining 1 sounds 3 grid 3e90e4a7
-    Soooooooooooo........
-    Soo.....ooooo........
-    S..........oo........
-    S...###..............
-     .....#EEEEEEEEE...EE
-     .....#..............
-     .....#......*.......
-   .S.....#..............
-    S.....#..............
-   oSMMM..#..............
-ooo.S.....#..............
+400 score 2 remaining 1 sounds 2 grid ba39f987
+result false 4000 score 2 remaining 1 sounds 3 grid ed074126
+....Soooooooooooo........
+... Soo.....ooooo........
+.   S..........oo........
+   oS...###..............
+   .S.....#EEEEEEEEE...EE
+.  .S.....#..............
+.  .S.....#......*.......
+.  .S.....#..............
+.   S.....#..............
+.   SMMM..#..............
+o   S.....#..............
 ooo.S.....#..............
 ..o.S.....#..............
 EEE.S.....#..............
