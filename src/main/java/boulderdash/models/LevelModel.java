@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javafx.scene.image.Image;
 import java.util.Objects;
+import java.util.random.RandomGenerator;
 
 /**
  * Levels are loaded from XML file. The view knows the model, the controller is
@@ -29,6 +30,7 @@ public class LevelModel extends Observable<String> {
     }
 
     private final AudioLoadHelper audioLoadHelper;
+    private final RandomGenerator random;
     private DisplayableElementModel[][] groundGrid;
     private int sizeWidth;
     private int sizeHeight;
@@ -51,9 +53,11 @@ public class LevelModel extends Observable<String> {
      * @param levelName       Level name
      * @param audioLoadHelper Audio load helper
      * @param mode            Instance mode
+     * @param random          Decides where the exit appears
      */
-    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper, Mode mode) throws LevelLoadException {
+    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper, Mode mode, RandomGenerator random) throws LevelLoadException {
         this.audioLoadHelper = audioLoadHelper;
+        this.random = random;
         gamePaused = false;
         gameRunning = true;
         this.mode = mode;
@@ -77,6 +81,15 @@ public class LevelModel extends Observable<String> {
     /**
      * @param levelName       Level name
      * @param audioLoadHelper Audio load helper
+     * @param mode            Instance mode
+     */
+    public LevelModel(String levelName, AudioLoadHelper audioLoadHelper, Mode mode) throws LevelLoadException {
+        this(levelName, audioLoadHelper, mode, RandomGenerator.getDefault());
+    }
+
+    /**
+     * @param levelName       Level name
+     * @param audioLoadHelper Audio load helper
      */
     public LevelModel(String levelName, AudioLoadHelper audioLoadHelper) throws LevelLoadException {
         this(levelName, audioLoadHelper, Mode.GAME);
@@ -89,6 +102,7 @@ public class LevelModel extends Observable<String> {
      */
     public LevelModel(AudioLoadHelper audioLoadHelper) {
         this.audioLoadHelper = audioLoadHelper;
+        random = RandomGenerator.getDefault();
         gameRunning = false;
         mode = Mode.EDITOR;
 
@@ -243,8 +257,8 @@ public class LevelModel extends Observable<String> {
         int x;
         int y;
         do {
-            x = Options.BORDER_SIZE + (int) (Math.random() * (sizeWidth - 2 * Options.BORDER_SIZE));
-            y = Options.BORDER_SIZE + (int) (Math.random() * (sizeHeight - 2 * Options.BORDER_SIZE));
+            x = Options.BORDER_SIZE + random.nextInt(sizeWidth - 2 * Options.BORDER_SIZE);
+            y = Options.BORDER_SIZE + random.nextInt(sizeHeight - 2 * Options.BORDER_SIZE);
         } while (x == rockfordPositionX && y == rockfordPositionY);
 
         groundGrid[x][y] = new DoorModel();

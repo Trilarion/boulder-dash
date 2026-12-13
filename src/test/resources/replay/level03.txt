@@ -1,0 +1,469 @@
+game 0
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid df54fb89
+100 score 0 remaining 8 sounds 0 grid fdc9575f
+150 score 1 remaining 7 sounds 1 grid 5e60d445
+200 score 1 remaining 7 sounds 1 grid d9dcfb91
+250 score 1 remaining 7 sounds 1 grid a34e68a1
+300 score 2 remaining 6 sounds 2 grid 82952007
+350 score 2 remaining 6 sounds 2 grid d4b7b71
+400 score 2 remaining 6 sounds 2 grid e1d815d5
+450 score 3 remaining 5 sounds 3 grid 174f2925
+500 score 3 remaining 5 sounds 3 grid 265edad3
+550 score 3 remaining 5 sounds 3 grid 4750b5cb
+600 score 3 remaining 5 sounds 3 grid 65704893
+650 score 4 remaining 4 sounds 4 grid 33624bab
+700 score 4 remaining 4 sounds 4 grid 89b01acf
+750 score 4 remaining 4 sounds 4 grid e5d42474
+800 score 4 remaining 4 sounds 4 grid dcd57082
+850 score 4 remaining 4 sounds 4 grid b797ec6c
+900 score 4 remaining 4 sounds 4 grid 5db881ec
+950 score 5 remaining 3 sounds 6 grid 3bac73ef
+result false 4000 score 5 remaining 3 sounds 7 grid 1fcbb573
+ooo o    ................
+..*o. o                 .
+...oo    ############.. .
+....   .#. .       o#.. .
+####   ## o oooo  oo#.. .
+.         ...... ooo#.. .
+  ..###......    ..o#EEE.
+  ..#.#####.. #oo####.  .
+  ..#........ ........ ..
+   .#........          ..
+ . .#.....############ ..
+ . .#..####.E.....ooo# ..
+ . .####...........oo# ..
+   ....E..........**.# ..
+o  ....E...E#####....# ..
+oo..........#...###### ..
+oo##........#..        ..
+oo##...E....#.. ...... ..
+oo###########..        ..
+oo#.................#####
+oo####..............#....
+oo...################....
+.oo                     .
+.........................
+.........................
+game 1
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid bf4a9449
+100 score 0 remaining 8 sounds 0 grid 5eee7e49
+150 score 0 remaining 8 sounds 0 grid a5b3a949
+200 score 1 remaining 7 sounds 1 grid 8e20bfe3
+250 score 1 remaining 7 sounds 1 grid 2ec70739
+300 score 2 remaining 6 sounds 2 grid 6dccf205
+350 score 2 remaining 6 sounds 2 grid 6c61e705
+400 score 2 remaining 6 sounds 2 grid 91dde1a1
+450 score 3 remaining 5 sounds 3 grid 571bc243
+500 score 3 remaining 5 sounds 3 grid 6abc11f5
+550 score 3 remaining 5 sounds 3 grid 7a19b980
+600 score 5 remaining 3 sounds 5 grid 955b28cc
+650 score 5 remaining 3 sounds 5 grid 1ff8d3ed
+700 score 5 remaining 3 sounds 5 grid e8277236
+750 score 5 remaining 3 sounds 5 grid c210343d
+800 score 5 remaining 3 sounds 5 grid 4cb232d5
+850 score 5 remaining 3 sounds 5 grid bd4d9255
+900 score 5 remaining 3 sounds 5 grid d1b97c71
+950 score 5 remaining 3 sounds 5 grid 7f7c6a2b
+1000 score 5 remaining 3 sounds 5 grid 4472098d
+1050 score 6 remaining 2 sounds 6 grid 58a06765
+1100 score 6 remaining 2 sounds 6 grid a0a7321f
+1150 score 6 remaining 2 sounds 6 grid a7cbd503
+1200 score 6 remaining 2 sounds 6 grid aaf79312
+1250 score 6 remaining 2 sounds 6 grid 7b88c812
+1300 score 6 remaining 2 sounds 6 grid 7efc67d2
+1350 score 7 remaining 1 sounds 7 grid 7237af54
+1400 score 8 remaining 0 sounds 8 grid 69c6179c
+1450 score 8 remaining 0 sounds 8 grid 72f76db8
+1500 score 8 remaining 0 sounds 8 grid f7dd0426
+1550 score 8 remaining 0 sounds 8 grid dabf69f4
+result false 4000 score 8 remaining 0 sounds 9 grid b5dce8c7
+    o    ................
+o   . oo                .
+    . .. ############.. .
+      ..#. .       o#.. .
+##  # ### o o oo  oo#.. .
+.         ... .. ooo#.. .
+  . ###     .    ..o#EEE.
+  . #.##### . #oo####.  .
+  . #...... . .....  . ..
+  . #......            ..
+  . #.....### ######## ..
+  .o#..####.EE....o  # ..
+  .o####....  .....oo# ..
+EEEEEEEE..X       oo.#  .
+   ...EE..EE#####....#  .
+oo....     .#...######  .
+oo##........#..         .
+oo##...E....#.. ....... .
+oo###########..         .
+oo#.................#####
+oo####..............#....
+oo...################....
+ooo                     .
+.........................
+.........................
+game 2
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid df54fb89
+100 score 0 remaining 8 sounds 0 grid 9bcc73c9
+150 score 1 remaining 7 sounds 1 grid 5e60d445
+200 score 1 remaining 7 sounds 1 grid bd9d802f
+250 score 1 remaining 7 sounds 1 grid 67d6a16b
+300 score 2 remaining 6 sounds 2 grid fcabf1f
+350 score 2 remaining 6 sounds 2 grid ef6171f
+400 score 2 remaining 6 sounds 2 grid 8c4b6549
+450 score 3 remaining 5 sounds 3 grid 987078ff
+500 score 3 remaining 5 sounds 3 grid 68bf36a7
+550 score 3 remaining 5 sounds 3 grid 319fa5a1
+600 score 3 remaining 5 sounds 3 grid d8ef1f37
+650 score 4 remaining 4 sounds 4 grid 93432f73
+700 score 4 remaining 4 sounds 4 grid 3a952b73
+750 score 4 remaining 4 sounds 4 grid bcc9fae5
+800 score 4 remaining 4 sounds 4 grid 76e41aec
+850 score 4 remaining 4 sounds 4 grid eae0b32c
+900 score 4 remaining 4 sounds 4 grid ecc11982
+950 score 5 remaining 3 sounds 5 grid fb7026fa
+1000 score 6 remaining 2 sounds 6 grid e5da5be6
+1050 score 6 remaining 2 sounds 6 grid 2b7002ae
+1100 score 6 remaining 2 sounds 6 grid 2b7002ae
+1150 score 6 remaining 2 sounds 6 grid 2b7002ae
+1200 score 6 remaining 2 sounds 6 grid e24d2e
+1250 score 6 remaining 2 sounds 6 grid e24d2e
+1300 score 6 remaining 2 sounds 6 grid 343050d2
+1350 score 6 remaining 2 sounds 6 grid 36fa55b0
+1400 score 6 remaining 2 sounds 6 grid 81ec85f0
+1450 score 6 remaining 2 sounds 6 grid 3ff2c1c2
+1500 score 6 remaining 2 sounds 6 grid 6a807742
+1550 score 6 remaining 2 sounds 6 grid 9921c9e6
+1600 score 6 remaining 2 sounds 6 grid acca45d8
+1650 score 6 remaining 2 sounds 6 grid acca45d8
+1700 score 6 remaining 2 sounds 6 grid 92a4ab58
+1750 score 6 remaining 2 sounds 6 grid 9220eb4
+1800 score 6 remaining 2 sounds 6 grid 47f35a34
+1850 score 6 remaining 2 sounds 6 grid 72141458
+1900 score 6 remaining 2 sounds 6 grid 802aeed8
+1950 score 6 remaining 2 sounds 6 grid 55dde958
+2000 score 6 remaining 2 sounds 6 grid 55dde958
+2050 score 6 remaining 2 sounds 6 grid 802aeed8
+2100 score 6 remaining 2 sounds 6 grid ddc62e82
+2150 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2200 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2250 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2300 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2350 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2400 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2450 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2500 score 6 remaining 2 sounds 6 grid 80e9d5e6
+2550 score 6 remaining 2 sounds 6 grid ab36db66
+2600 score 6 remaining 2 sounds 6 grid 231147c2
+2650 score 6 remaining 2 sounds 6 grid 3cd2f6e6
+2700 score 6 remaining 2 sounds 6 grid 72ff46c2
+2750 score 6 remaining 2 sounds 6 grid 72ff46c2
+2800 score 6 remaining 2 sounds 6 grid 27c3bc42
+2850 score 6 remaining 2 sounds 6 grid 3cd2f6e6
+2900 score 6 remaining 2 sounds 6 grid c9ab10c2
+2950 score 6 remaining 2 sounds 6 grid c9ab10c2
+3000 score 6 remaining 2 sounds 6 grid 30980642
+3050 score 6 remaining 2 sounds 6 grid c9ab10c2
+3100 score 6 remaining 2 sounds 6 grid d7d63266
+3150 score 6 remaining 2 sounds 6 grid 8f0f4542
+3200 score 6 remaining 2 sounds 6 grid 8f0f4542
+3250 score 6 remaining 2 sounds 6 grid 8f0f4542
+3300 score 6 remaining 2 sounds 6 grid 8f0f4542
+3350 score 6 remaining 2 sounds 6 grid 64818fc2
+3400 score 6 remaining 2 sounds 6 grid d7d63266
+3450 score 6 remaining 2 sounds 6 grid d7d63266
+3500 score 6 remaining 2 sounds 6 grid c9ab10c2
+3550 score 6 remaining 2 sounds 6 grid c9ab10c2
+3600 score 6 remaining 2 sounds 6 grid 3cd2f6e6
+3650 score 6 remaining 2 sounds 6 grid 3cd2f6e6
+3700 score 6 remaining 2 sounds 6 grid 3cd2f6e6
+3750 score 6 remaining 2 sounds 6 grid 27c3bc42
+3800 score 6 remaining 2 sounds 6 grid 72ff46c2
+3850 score 6 remaining 2 sounds 6 grid 27c3bc42
+3900 score 6 remaining 2 sounds 6 grid 80e9d5e6
+3950 score 6 remaining 2 sounds 6 grid 80e9d5e6
+result null 4000 score 6 remaining 2 sounds 6 grid 80e9d5e6
+oo       ................
+..                      .
+..  .  oR############.. .
+..     .#          o#.. .
+##  #  ## o ooo   oo#.. .
+. oo      .....  ooo#.. .
+  ..# #......   o..o#EEE.
+   .#.#####.. #oo####.. .
+ . .#........ ........  .
+ . .#........          ..
+ . .#.....############ ..
+ . .#..####.E.....ooo# ..
+ . .####...........oo# ..
+ o ....E..........**.# ..
+ . ....E...E#####....# ..
+oo .........#...###### ..
+oo##........#..        ..
+oo##...E....#.. .....  ..
+oo###########..        ..
+oo#.................#####
+oo####..............#....
+oo...################....
+.oo                     .
+.........................
+.........................
+game 3
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid 9ba15c91
+100 score 0 remaining 8 sounds 0 grid b7869191
+150 score 0 remaining 8 sounds 0 grid d2f6b75
+200 score 0 remaining 8 sounds 0 grid 6093b675
+250 score 1 remaining 7 sounds 1 grid ae67c575
+300 score 1 remaining 7 sounds 1 grid e41d6435
+350 score 1 remaining 7 sounds 1 grid e41d6435
+400 score 1 remaining 7 sounds 1 grid e41d6435
+450 score 1 remaining 7 sounds 1 grid e41d6435
+500 score 1 remaining 7 sounds 1 grid e41d6435
+550 score 1 remaining 7 sounds 1 grid e41d6435
+600 score 1 remaining 7 sounds 1 grid e41d6435
+650 score 1 remaining 7 sounds 1 grid e41d6435
+700 score 1 remaining 7 sounds 1 grid e41d6435
+750 score 1 remaining 7 sounds 1 grid e41d6435
+800 score 1 remaining 7 sounds 1 grid 73b3b25f
+850 score 1 remaining 7 sounds 1 grid 73b3b25f
+900 score 1 remaining 7 sounds 1 grid 73b3b25f
+950 score 1 remaining 7 sounds 1 grid 73b3b25f
+1000 score 1 remaining 7 sounds 1 grid cc6adf03
+1050 score 1 remaining 7 sounds 1 grid 73b3b25f
+1100 score 1 remaining 7 sounds 1 grid 73b3b25f
+1150 score 1 remaining 7 sounds 1 grid 73b3b25f
+1200 score 1 remaining 7 sounds 1 grid ba65f6f5
+1250 score 1 remaining 7 sounds 1 grid ba65f6f5
+1300 score 1 remaining 7 sounds 1 grid ba65f6f5
+1350 score 1 remaining 7 sounds 1 grid e417bb51
+1400 score 1 remaining 7 sounds 1 grid e417bb51
+1450 score 1 remaining 7 sounds 1 grid e417bb51
+1500 score 1 remaining 7 sounds 1 grid 1e3bd275
+1550 score 1 remaining 7 sounds 1 grid 1e3bd275
+1600 score 1 remaining 7 sounds 1 grid 1e3bd275
+1650 score 1 remaining 7 sounds 1 grid 1e3bd275
+1700 score 1 remaining 7 sounds 1 grid 1e3bd275
+1750 score 1 remaining 7 sounds 1 grid 1e3bd275
+1800 score 1 remaining 7 sounds 1 grid 1e3bd275
+1850 score 1 remaining 7 sounds 1 grid c584a5d1
+1900 score 1 remaining 7 sounds 1 grid e417bb51
+1950 score 1 remaining 7 sounds 1 grid 365b15af
+result false 4000 score 1 remaining 7 sounds 2 grid 595134d6
+ooooooooo................
+..*o.*...................
+...o....#############....
+........#.o.oooooooo#....
+#########.......*ooo#....
+.................ooo#....
+ ...###............o#EE..
+ *..#.#####...#######....
+ ...#....................
+ ...#....................
+ ...#.....############...
+ ...#..####.E.....ooo#...
+ ...####...........oo#...
+oo.....E..........**.#...
+o......E...E#####....#...
+o...........#...######...
+o.##........#............
+o.##...E....#............
+o.###########..*.........
+o.#.................#####
+o.####..............#....
+oo   ################....
+.oo                      
+..o  .. .... .......  ...
+..   ....... ............
+game 4
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid e3d2d4ad
+100 score 0 remaining 8 sounds 0 grid 701589ad
+150 score 0 remaining 8 sounds 0 grid 9512496d
+200 score 1 remaining 7 sounds 1 grid a17a53a1
+250 score 2 remaining 6 sounds 2 grid a7e9576b
+300 score 2 remaining 6 sounds 2 grid 285027dd
+350 score 2 remaining 6 sounds 2 grid 76f258e3
+400 score 3 remaining 5 sounds 3 grid 1f461311
+450 score 3 remaining 5 sounds 3 grid 7a8e909f
+500 score 3 remaining 5 sounds 3 grid 26ffa0e5
+550 score 3 remaining 5 sounds 3 grid ecfa07b5
+600 score 3 remaining 5 sounds 3 grid 82dec111
+650 score 4 remaining 4 sounds 4 grid 44b9317f
+700 score 4 remaining 4 sounds 4 grid ae82489b
+750 score 4 remaining 4 sounds 4 grid e35b62bf
+800 score 4 remaining 4 sounds 4 grid f44141b2
+850 score 4 remaining 4 sounds 4 grid 68ac269c
+900 score 4 remaining 4 sounds 4 grid e63927f2
+950 score 5 remaining 3 sounds 6 grid b9844ba3
+result false 4000 score 5 remaining 3 sounds 6 grid b9844ba3
+ooooo    ................
+..*o.                   .
+...o.    ############.. .
+.....   #. .       o#.. .
+######### o o  o  oo#.. .
+.         ...  . ooo#.. .
+  ..###......    ..o#EEE.
+   .#.#####. o oo####.  .
+ . .#....... ......... ..
+ . .#.......           ..
+ . .#.....############ ..
+ . .#..####.E.....ooo# ..
+ . .####...........oo# ..
+   ....E..........**.# ..
+o  ....E...E#####....# ..
+oo..........#...###### ..
+oo##........#...       ..
+oo##...E....#..  .  .. ..
+oo###########..        ..
+oo#.................#####
+oo####..............#....
+oo...################ ...
+.oo                     .
+.........................
+.........................
+game 5
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid df54fb89
+100 score 0 remaining 8 sounds 0 grid a5b3a949
+150 score 1 remaining 7 sounds 1 grid 6c876b0f
+200 score 1 remaining 7 sounds 1 grid 3a62130b
+250 score 2 remaining 6 sounds 2 grid 806e7713
+300 score 2 remaining 6 sounds 2 grid 4193be69
+350 score 2 remaining 6 sounds 2 grid 78217cb7
+400 score 3 remaining 5 sounds 3 grid 9b1ac51d
+450 score 3 remaining 5 sounds 3 grid 371213b3
+500 score 3 remaining 5 sounds 3 grid 50121c19
+550 score 3 remaining 5 sounds 3 grid ec68c8d3
+600 score 3 remaining 5 sounds 3 grid bc19fd81
+650 score 3 remaining 5 sounds 3 grid 8178d317
+700 score 5 remaining 3 sounds 5 grid f6e659bb
+750 score 5 remaining 3 sounds 5 grid 7539f919
+800 score 5 remaining 3 sounds 5 grid 32d93559
+850 score 5 remaining 3 sounds 5 grid 55e1c55f
+900 score 5 remaining 3 sounds 5 grid a12d52b5
+950 score 6 remaining 2 sounds 6 grid de5f5c8d
+1000 score 6 remaining 2 sounds 6 grid 72709f31
+1050 score 6 remaining 2 sounds 6 grid d4a1a35b
+1100 score 6 remaining 2 sounds 6 grid c42a808e
+1150 score 6 remaining 2 sounds 6 grid a4fcca1c
+1200 score 6 remaining 2 sounds 6 grid 55056b24
+1250 score 6 remaining 2 sounds 6 grid 96cd3c8e
+1300 score 7 remaining 1 sounds 7 grid d9d53214
+1350 score 8 remaining 0 sounds 8 grid 41540439
+1400 score 8 remaining 0 sounds 8 grid c34359f3
+1450 score 8 remaining 0 sounds 8 grid 6e05a3e9
+1500 score 8 remaining 0 sounds 8 grid 681e57a9
+result true 4000 score 8 remaining 0 sounds 8 grid 99e379ac
+oo  o    ....... ........
+..  . oo                 
+..    .. ############..  
+..    ..#. .       o#.. .
+##  # ###         oo#.. .
+. oo      . o    ooo#.. .
+  ..###     .o   ..o#EEE.
+  ..#.### # .. oo####.. .
+  ..#......  . ........ .
+  ..#......             .
+  ..#.....#### #######  .
+  ..#..####.E.       #  .
+  ..####...... ..  oo#  .
+   ....E..       ooo.#  .
+o  ....E..EE#####....#  .
+oo........ .#...######  .
+oo##...... .#..         .
+oo##...E..  R.. .... .. .
+oo###########..          
+oo#.................#####
+oo####..............#....
+oo...################....
+.oo                     .
+.........................
+.........................
+game 6
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid 8acd67d7
+100 score 0 remaining 8 sounds 0 grid ec4b0017
+150 score 0 remaining 8 sounds 0 grid 68c56857
+200 score 1 remaining 7 sounds 1 grid 12021121
+250 score 1 remaining 7 sounds 1 grid 519067ad
+300 score 2 remaining 6 sounds 2 grid b4152795
+350 score 2 remaining 6 sounds 2 grid b85b4487
+400 score 2 remaining 6 sounds 2 grid 47784e23
+450 score 3 remaining 5 sounds 3 grid b8d18edf
+result false 4000 score 3 remaining 5 sounds 4 grid dcfaf67c
+ooooooooo................
+..*o.*...................
+...o....#############....
+........#. .       o#....
+######### o oooo ooo#....
+          .....oo oo#....
+  ..###.. .....   .o#EE..
+   .#.#####...#   ###....
+ . .#....................
+ . .#....................
+ . .#.....############...
+ . .#..####.E.....ooo#...
+ . .####...........oo#...
+   ....E..........**.#...
+   ....E...E#####....#...
+o ..........#...######...
+oo##........#............
+oo##...E....#............
+oo###########..*.........
+oo#.................#####
+oo####..............#....
+oo...################....
+.oo                     .
+.oo.... ........... .....
+.........................
+game 7
+0 score 0 remaining 8 sounds 0 grid a7261089
+50 score 0 remaining 8 sounds 0 grid 65b9c8c9
+100 score 0 remaining 8 sounds 0 grid 5e325109
+150 score 0 remaining 8 sounds 0 grid c30d073b
+200 score 1 remaining 7 sounds 1 grid f778d881
+250 score 1 remaining 7 sounds 1 grid 431065d7
+300 score 1 remaining 7 sounds 1 grid f44db507
+350 score 2 remaining 6 sounds 2 grid da68632d
+400 score 2 remaining 6 sounds 2 grid 1a71d917
+450 score 3 remaining 5 sounds 3 grid 3dbe7caf
+500 score 3 remaining 5 sounds 3 grid 3c5424f9
+550 score 3 remaining 5 sounds 3 grid 96ffc5cd
+600 score 3 remaining 5 sounds 3 grid ddb757b9
+650 score 3 remaining 5 sounds 3 grid 2fb5a78f
+700 score 4 remaining 4 sounds 4 grid 7d1a8727
+750 score 4 remaining 4 sounds 4 grid e9d01257
+800 score 4 remaining 4 sounds 4 grid 553bc043
+850 score 4 remaining 4 sounds 4 grid eb5ff791
+900 score 4 remaining 4 sounds 4 grid eaf6bd1f
+950 score 4 remaining 4 sounds 4 grid f3c42d63
+result false 4000 score 5 remaining 3 sounds 6 grid b83e89a9
+ooo o    ........ . .....
+..*o. oo                 
+...oo  . ############... 
+....   .#. .       o#... 
+####   ## o oooo  oo#... 
+.         ...... ooo#... 
+  ..###......    ..o#EE. 
+  ..#.#####.. #oo####... 
+   .#........ .......... 
+ . .#........            
+ . .#.....############  .
+ . .#..####.E.....ooo#  .
+ . .####...........oo#  .
+   ....E..........**.#  .
+   ....E...E#####....#  .
+oo .........#...######  .
+oo##........#..        ..
+oo##...E....#.. ...... ..
+oo###########..        ..
+oo#.................#####
+oo####..............#....
+oo...################....
+.oo                     .
+.o.......................
+.........................
