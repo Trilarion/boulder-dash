@@ -170,6 +170,17 @@ class LevelModelEditorTest {
     }
 
     @Test
+    void placingAnElementNotifiesObservers() {
+        LevelModel level = newEditorLevel();
+        AtomicInteger notifications = new AtomicInteger();
+        level.addObserver(n -> notifications.incrementAndGet());
+
+        level.triggerBlockChange("diamond");
+
+        assertEquals(1, notifications.get());
+    }
+
+    @Test
     void makeFallMovesElementOneRowDown() {
         LevelModel level = newEditorLevel();
         DisplayableElementModel[][] grid = level.getGroundLevelModel();

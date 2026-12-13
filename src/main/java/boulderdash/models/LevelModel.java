@@ -317,9 +317,7 @@ public class LevelModel extends Observable<String> {
 
             // Apply new model in place of cursor
             groundGrid[xPos + Options.BORDER_SIZE][yPos + Options.BORDER_SIZE] = targetModel;
-
-            // Disable cursor (important)
-            //this.setShowCursor(false);
+            localNotifyObservers();
         } catch (UnknownModelException e) {
             throw new IllegalStateException("Editor offers a block without a model", e);
         }
