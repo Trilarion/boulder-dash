@@ -217,6 +217,21 @@ public class LevelModel extends Observable<String> {
     }
 
     /**
+     * Plays a sound if there is a wall at this position
+     *
+     * @param posX Horizontal position on the grid
+     * @param posY Vertical position on the grid
+     * @return Whether there is a wall, and the game is neither paused nor over
+     */
+    public boolean bumpIntoWall(int posX, int posY) {
+        boolean bumped = gameRunning && !gamePaused && groundGrid[posX][posY].getCollideSound() == Sound.TOUCH;
+        if (bumped) {
+            audioLoadHelper.playSound(Sound.TOUCH);
+        }
+        return bumped;
+    }
+
+    /**
      * Sets the new Rockford position
      *
      * @param posX Next horizontal position on the grid

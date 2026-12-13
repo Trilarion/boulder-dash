@@ -185,6 +185,33 @@ class GameRulesTest {
     }
 
     @Test
+    void bumpingIntoAWallMakesOneSoundPerKeyPress() throws Exception {
+        for (char wall : "#MSE".toCharArray()) {
+            GamePlayer game = GamePlayer.level("R" + wall, "..");
+
+            game.press(Move.RIGHT);
+            game.press(Move.RIGHT);
+            game.tick(MOVE);
+            assertEquals(List.of("TOUCH"), game.sounds(), "wall " + wall);
+
+            game.release();
+            game.press(Move.RIGHT);
+            assertEquals(List.of("TOUCH", "TOUCH"), game.sounds(), "wall " + wall);
+        }
+    }
+
+    @Test
+    void bumpingIsSilentForBouldersAndWhilePaused() throws Exception {
+        GamePlayer game = GamePlayer.level("SRo", "...");
+
+        game.press(Move.RIGHT);
+        game.togglePause();
+        game.press(Move.LEFT);
+
+        assertTrue(game.sounds().isEmpty());
+    }
+
+    @Test
     void runningRockfordPushesABoulder() throws Exception {
         GamePlayer game = GamePlayer.level("R.o .", ".....");
 

@@ -34,7 +34,7 @@ Rockford can enter these:
 - **Diamond:** entering collects it. Falls and rolls like a boulder.
 - **Exit door:** entering wins. Appears during the game.
 
-He cannot enter these:
+He cannot enter these, and running into a wall makes a sound:
 
 - **Boulder:** falls, rolls and can be pushed.
 - **Brick wall:** is destroyed by a boulder or diamond that falls on it.
@@ -52,7 +52,7 @@ Boulders and diamonds are updated in steps. In each step one of them does the fi
 3. **Hit Rockford** if it is falling and he is below. The surrounding 3×3 cells explode and the game is lost.
 4. **Enter a magic wall** if it lies on one, see below.
 5. **Smash** what is below if it is falling and that element is a brick wall or a diamond. Both disappear.
-6. **Be pushed** one cell if Rockford is next to it, moving towards it, and the cell on its other side is
+6. **Be pushed** one cell if Rockford is next to it, moving or pressing towards it, and the cell on its other side is
    empty.
 
 Something that merely rests above Rockford does not hurt him: it has to be falling.

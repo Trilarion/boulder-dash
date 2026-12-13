@@ -21,7 +21,7 @@ class StaticElementPropertiesTest {
                 Arguments.of(new DiamondModel(), true, true, 0, "diamond", Sound.COIN),
                 Arguments.of(new DoorModel(), false, false, 0, "door", null),
                 Arguments.of(new MagicWallModel(), false, false, 3, "magicwall", Sound.TOUCH),
-                Arguments.of(new ExpandingWallModel(), false, false, 10, "expandingwall", null),
+                Arguments.of(new ExpandingWallModel(), false, false, 10, "expandingwall", Sound.TOUCH),
                 Arguments.of(new CursorModel(), false, false, 0, "cursor", null),
                 Arguments.of(new EmptyModel(), false, false, 0, "black", null),
                 Arguments.of(new BrickWallModel(), true, false, 3, "brickwall", Sound.TOUCH),

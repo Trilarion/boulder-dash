@@ -1,7 +1,7 @@
 package boulderdash.models;
 
 import boulderdash.helpers.Sound;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents a ExpandingWall in the game.
@@ -13,7 +13,7 @@ public class ExpandingWallModel extends DisplayableElementModel {
     private static final boolean animate;
     private static final int priority;
     private static final boolean falling;
-    private static final @Nullable Sound collideSound;
+    private static final @NotNull Sound collideSound;
 
     /*
      * Static dataset
@@ -26,7 +26,7 @@ public class ExpandingWallModel extends DisplayableElementModel {
         animate = false;
         priority = 10;
         falling = false;
-        collideSound = null;
+        collideSound = Sound.TOUCH;
     }
 
     public ExpandingWallModel() {
