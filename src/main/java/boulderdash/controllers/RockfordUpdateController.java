@@ -22,11 +22,14 @@ public class RockfordUpdateController {
     }
 
     /**
-     * Applies the latest move of Rockford, if there is one. Called by the game loop.
+     * Applies the latest move of Rockford, if there is one. It is dropped if something has moved into the way
+     * since the key was pressed. Called by the game loop.
      */
     public void applyPendingMove() {
         if (rockfordHasMoved) {
-            levelModel.setPositionOfRockford(rockfordPositionX, rockfordPositionY);
+            if (levelModel.canRockfordEnter(rockfordPositionX, rockfordPositionY)) {
+                levelModel.setPositionOfRockford(rockfordPositionX, rockfordPositionY);
+            }
             rockfordHasMoved = false;
         }
     }

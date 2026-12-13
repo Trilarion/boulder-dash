@@ -53,7 +53,7 @@ public class GameKeyController {
         int x = levelModel.getRockfordPositionX() + dx;
         int y = levelModel.getRockfordPositionY() + dy;
 
-        if (levelModel.getGroundLevelModel()[x][y].getPriority() < levelModel.getRockford().getPriority()) {
+        if (levelModel.canRockfordEnter(x, y)) {
             rockfordUpdateController.moveRockford(x, y);
             startRunning.run();
         }

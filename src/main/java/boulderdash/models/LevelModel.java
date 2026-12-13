@@ -208,6 +208,15 @@ public class LevelModel extends Observable<String> {
     }
 
     /**
+     * @param posX Horizontal position on the grid
+     * @param posY Vertical position on the grid
+     * @return Whether Rockford can move to this position, as nothing is in the way
+     */
+    public boolean canRockfordEnter(int posX, int posY) {
+        return groundGrid[posX][posY].getPriority() < rockford.getPriority();
+    }
+
+    /**
      * Sets the new Rockford position
      *
      * @param posX Next horizontal position on the grid

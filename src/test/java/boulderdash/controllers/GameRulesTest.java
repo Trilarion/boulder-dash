@@ -214,6 +214,18 @@ class GameRulesTest {
         assertPicture(game, " Ro.", "....");
     }
 
+    @Test
+    void boulderThatArrivesAfterTheKeyPressBlocksRockford() throws Exception {
+        // the boulder falls on tick 10, Rockford would move on tick 12
+        GamePlayer game = GamePlayer.level(" o.", "R .", "...");
+        game.tick(9);
+        game.press(Move.RIGHT);
+        game.tick(3);
+
+        assertPicture(game, "  .", "Ro.", "...");
+        assertTrue(game.sounds().isEmpty());
+    }
+
     // diamonds and the exit
 
     @Test

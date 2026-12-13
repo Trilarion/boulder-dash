@@ -18,13 +18,13 @@ game 0
 800 score 4 remaining 4 sounds 4 grid dcd57082
 850 score 4 remaining 4 sounds 4 grid b797ec6c
 900 score 4 remaining 4 sounds 4 grid 5db881ec
-950 score 5 remaining 3 sounds 6 grid 3bac73ef
-result false 4000 score 5 remaining 3 sounds 7 grid 1fcbb573
-ooo o    ................
-..*o. o                 .
-...oo    ############.. .
-....   .#. .       o#.. .
-####   ## o oooo  oo#.. .
+950 score 5 remaining 3 sounds 5 grid bcc31ba4
+result false 4000 score 5 remaining 3 sounds 6 grid f3a98776
+ooooo    ................
+..*o.                   .
+...o.    ############.. .
+.....   #. .       o#.. .
+#####   # o oooo  oo#.. .
 .         ...... ooo#.. .
   ..###......    ..o#EEE.
   ..#.#####.. #oo####.  .
@@ -348,24 +348,25 @@ game 5
 950 score 6 remaining 2 sounds 6 grid de5f5c8d
 1000 score 6 remaining 2 sounds 6 grid 72709f31
 1050 score 6 remaining 2 sounds 6 grid d4a1a35b
-1100 score 6 remaining 2 sounds 6 grid c42a808e
-1150 score 6 remaining 2 sounds 6 grid a4fcca1c
-1200 score 6 remaining 2 sounds 6 grid 55056b24
-1250 score 6 remaining 2 sounds 6 grid 96cd3c8e
-1300 score 7 remaining 1 sounds 7 grid d9d53214
-1350 score 8 remaining 0 sounds 8 grid 41540439
-1400 score 8 remaining 0 sounds 8 grid c34359f3
-1450 score 8 remaining 0 sounds 8 grid 6e05a3e9
-1500 score 8 remaining 0 sounds 8 grid 681e57a9
-result true 4000 score 8 remaining 0 sounds 8 grid 99e379ac
-oo  o    ....... ........
-..  . oo                 
-..    .. ############..  
-..    ..#. .       o#.. .
-##  # ###         oo#.. .
-. oo      . o    ooo#.. .
-  ..###     .o   ..o#EEE.
-  ..#.### # .. oo####.. .
+1100 score 6 remaining 2 sounds 6 grid ada4667a
+1150 score 6 remaining 2 sounds 6 grid e560df4b
+1200 score 6 remaining 2 sounds 6 grid cb497afd
+1250 score 6 remaining 2 sounds 6 grid 68ca9ee7
+1300 score 6 remaining 2 sounds 6 grid 95d516cb
+1350 score 8 remaining 0 sounds 8 grid a04b5892
+1400 score 8 remaining 0 sounds 8 grid d3a7a6ba
+1450 score 8 remaining 0 sounds 8 grid 940ca970
+1500 score 8 remaining 0 sounds 8 grid 70236d62
+1550 score 8 remaining 0 sounds 8 grid 9801c5b9
+result true 4000 score 8 remaining 0 sounds 8 grid cd22d4a5
+oo        ........ ......
+..    oo                 
+..    .. ############... 
+..    ..#. .       o#... 
+##    ###         oo#... 
+. oo        o    ooo#... 
+  ..###     .o   ..o#EEEE
+  ..#.### # .. oo####.   
   ..#......  . ........ .
   ..#......             .
   ..#.....#### #######  .
