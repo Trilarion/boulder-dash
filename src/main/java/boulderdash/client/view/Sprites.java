@@ -31,6 +31,7 @@ final class Sprites {
     private static final String DIRECTORY = "/drawable/field/";
     private static final String EXTENSION = ".gif";
     private static final String CURSOR = "cursor";
+    private static final int BLACK = 0xFF000000;
 
     // layout of the sprite sheets (pixels)
     private static final int FRAME_SPACING = 24;
@@ -45,7 +46,7 @@ final class Sprites {
 
     private final Map<ElementType, List<Image>> elements = new EnumMap<>(ElementType.class);
     private final Map<Direction, List<Image>> rockfordRunning = new EnumMap<>(Direction.class);
-    private final Image cursor = load(CURSOR);
+    private final Image cursor = withoutBlack(load(CURSOR));
 
     Sprites() {
         for (ElementType type : ElementType.values()) {
@@ -73,6 +74,22 @@ final class Sprites {
             throw new IllegalStateException("Image could not be read > " + path, image.getException());
         }
         return image;
+    }
+
+    /**
+     * Makes the inside of the cursor transparent, as it would hide the element below
+     */
+    private static Image withoutBlack(Image image) {
+        int width = (int) image.getWidth();
+        int height = (int) image.getHeight();
+        WritableImage result = new WritableImage(width, height);
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                int color = image.getPixelReader().getArgb(x, y);
+                result.getPixelWriter().setArgb(x, y, color == BLACK ? 0 : color);
+            }
+        }
+        return result;
     }
 
     private static List<Image> frames(Image sheet, int x, int y, int count) {

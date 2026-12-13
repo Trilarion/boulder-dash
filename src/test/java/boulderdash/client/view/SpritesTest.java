@@ -56,4 +56,12 @@ class SpritesTest {
         assertEquals(4, Set.of(standing, left, right, up).size());
         assertSame(up, sprites.get(ElementType.ROCKFORD, Direction.DOWN, 12345));
     }
+
+    @Test
+    void cursorIsAFrameThatShowsTheElementBelow() {
+        Image cursor = sprites.cursor();
+
+        assertEquals(0, cursor.getPixelReader().getArgb(Sprites.SIZE / 2, Sprites.SIZE / 2));
+        assertNotEquals(0, cursor.getPixelReader().getArgb(0, 0));
+    }
 }
