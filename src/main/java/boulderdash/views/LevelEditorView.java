@@ -21,7 +21,7 @@ public class LevelEditorView extends JFrame {
     private static final int HEIGHT_PIXELS = 454;
     private final NavigationBetweenViewController nav;
     private final @NotNull LevelEditorGroundView fieldPanel;
-    private final MenuLevelSelector menuLevelSelector;
+    private final JComboBox<String> menuLevelSelector;
     private @Nullable String selectedLevel;
     // level picked in the selector that could not be loaded, the editor still shows the previous one
     private @Nullable String unloadableLevel;
@@ -47,8 +47,8 @@ public class LevelEditorView extends JFrame {
         setIconImage(AppIcon.load());
         // Creates the view layout
         // List of levels
-        LevelSelectorHelper levelSelectorHelper = new LevelSelectorHelper(this);
-        menuLevelSelector = levelSelectorHelper.createLevelList();
+        menuLevelSelector = LevelSelectorHelper.createLevelList();
+        menuLevelSelector.addActionListener(e -> menuLevelSelectorChanged());
 
         // Field + select panels
         fieldPanel = new LevelEditorGroundView(this.levelModel, this);
@@ -155,18 +155,15 @@ public class LevelEditorView extends JFrame {
         levelEditorController.getLevelEditorView().setVisible(true);
         levelEditorController.getLevelEditorView().fieldPanel.grabFocus();
 
-        levelEditorController.getLevelEditorView().menuLevelSelector.setChoiceValue(selectedLevelValue);
-        levelEditorController.getLevelEditorView().menuLevelSelector.setSelectedValue(selectedLevelValue);
+        levelEditorController.getLevelEditorView().menuLevelSelector.setSelectedItem(selectedLevelValue);
         return true;
     }
 
     /**
      * Menu level selector change handler
-     *
-     * @param changedSelector Changed selector
      */
-    public void menuLevelSelectorChanged(@NotNull MenuLevelSelector changedSelector) {
-        String selectedLevelValue = changedSelector.getChoiceValue();
+    private void menuLevelSelectorChanged() {
+        String selectedLevelValue = (String) menuLevelSelector.getSelectedItem();
 
         unloadableLevel = null;
 

@@ -1,6 +1,5 @@
 package boulderdash.controllers;
 
-import boulderdash.Options;
 import boulderdash.models.LevelModel;
 
 /**
@@ -8,7 +7,7 @@ import boulderdash.models.LevelModel;
  * next potential position. Each object has a weight, which is used to compare
  * their power to destroy in the food chain. Sorry for that Darwinism.
  */
-public class RockfordUpdateController implements Runnable {
+public class RockfordUpdateController {
     private final LevelModel levelModel;
     private int rockfordPositionX;
     private int rockfordPositionY;
@@ -19,33 +18,21 @@ public class RockfordUpdateController implements Runnable {
      */
     public RockfordUpdateController(LevelModel levelModel) {
         this.levelModel = levelModel;
-        Thread elementMovingThread = new Thread(this);
-        elementMovingThread.start();
         rockfordHasMoved = false;
     }
 
     /**
-     * Watches for elements to be moved
+     * Applies the latest move of Rockford, if there is one. Called by the game loop.
      */
-    public void run() {
-        while (levelModel.isGameRunning()) {
-            if (!levelModel.getGamePaused()) {
-                if (rockfordHasMoved) {
-                    levelModel.setPositionOfRockford(rockfordPositionX, rockfordPositionY);
-                    rockfordHasMoved = false;
-                }
-            }
-            try {
-                Thread.sleep(Options.ROCKFORD_DELAY_MILLIS); // TODO is this best practice? what to do better than sleep(time)
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
+    public void applyPendingMove() {
+        if (rockfordHasMoved) {
+            levelModel.setPositionOfRockford(rockfordPositionX, rockfordPositionY);
+            rockfordHasMoved = false;
         }
     }
 
     /**
-     * Moves Rockford
+     * Moves Rockford on the next move tick of the game loop
      *
      * @param rockfordPositionX Next horizontal position on the grid
      * @param rockfordPositionY Next vertical position on the grid

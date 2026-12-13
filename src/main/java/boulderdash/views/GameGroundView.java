@@ -20,7 +20,7 @@ public class GameGroundView extends GroundView {
     public GameGroundView(@NotNull GameController gameController, LevelModel levelModel) {
         super(levelModel);
 
-        addKeyListener(new GameKeyController(getLevelModel(), gameController.getAudioLoadHelper()));
+        addKeyListener(new GameKeyController(getLevelModel(), gameController.getRockfordUpdateController()));
 
         setBorder(BorderFactory.createLineBorder(Color.black));
         setFocusable(true);

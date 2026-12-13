@@ -10,11 +10,12 @@ public class WinLoseView extends JFrame {
 
 
     /**
-     * Generate the HelpView
+     * Generate the WinLoseView
+     *
+     * @param won Whether the player won the game
      */
     public WinLoseView(boolean won) {
         // initializes the view
-        setVisible(true);
         setResizable(false);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setBounds(X, Y, WIDTH_PIXELS, HEIGHT_PIXELS);
@@ -29,6 +30,8 @@ public class WinLoseView extends JFrame {
             help.setText("You lose the game! Try again!");
 
         add(help);
+
+        setVisible(true);
     }
 
 }

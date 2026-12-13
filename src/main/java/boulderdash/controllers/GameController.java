@@ -5,6 +5,7 @@ import boulderdash.helpers.ErrorReporter;
 import boulderdash.exceptions.LevelLoadException;
 import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.models.LevelModel;
+import boulderdash.ui.UIHelper;
 import boulderdash.views.GameView;
 import boulderdash.views.MenuView;
 import org.jetbrains.annotations.NotNull;
@@ -13,8 +14,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 /**
- * This system creates the view.
- * The game loop is also handled there.
+ * Creates the view and the game loop of a game, and handles the buttons of the game view.
  */
 public class GameController implements ActionListener {
     public static final String PAUSE_COMMAND = "pause";
@@ -25,6 +25,8 @@ public class GameController implements ActionListener {
     private final MenuView menuView;
     private final NavigationBetweenViewController navigationBetweenViewController;
     private LevelModel levelModel;
+    private RockfordUpdateController rockfordUpdateController;
+    private GameLoop gameLoop;
     private GameView gameView;
 
     /**
@@ -33,13 +35,41 @@ public class GameController implements ActionListener {
     public GameController(@NotNull LevelModel levelModel, AudioLoadHelper audioLoadHelper, @NotNull NavigationBetweenViewController navigationBetweenViewController) {
         this.navigationBetweenViewController = navigationBetweenViewController;
 
-        this.levelModel = levelModel;
         this.audioLoadHelper = audioLoadHelper;
-        gameView = new GameView(this, levelModel);
         menuView = navigationBetweenViewController.getMenuView();
+        startGame(levelModel);
 
         this.audioLoadHelper.stopMusic();
         this.audioLoadHelper.playSound(Sound.NEW);
+    }
+
+    /**
+     * Creates the view and the game loop for a level and starts the loop
+     *
+     * @param levelModel Level model of the game
+     */
+    private void startGame(@NotNull LevelModel levelModel) {
+        this.levelModel = levelModel;
+        rockfordUpdateController = new RockfordUpdateController(levelModel);
+        BoulderAndDiamondController boulderAndDiamondController = new BoulderAndDiamondController(levelModel, audioLoadHelper);
+        gameView = new GameView(this, levelModel);
+        gameLoop = new GameLoop(levelModel, rockfordUpdateController, boulderAndDiamondController, won -> {
+            if (won) {
+                UIHelper.displayWin();
+            } else {
+                UIHelper.displayLose();
+            }
+        });
+        gameLoop.start();
+    }
+
+    /**
+     * Ends the current game without showing a result
+     */
+    private void stopGame() {
+        gameLoop.stop();
+        levelModel.stop();
+        gameView.dispose();
     }
 
     /**
@@ -65,8 +95,7 @@ public class GameController implements ActionListener {
             case MENU_COMMAND:
                 menuView.setVisible(true);
                 audioLoadHelper.startMusic(AudioLoadHelper.GAME_MUSIC);
-                levelModel.stop();
-                gameView.dispose();
+                stopGame();
                 break;
         }
     }
@@ -84,12 +113,19 @@ public class GameController implements ActionListener {
             ErrorReporter.report("The level could not be restarted", e);
             return false;
         }
-        levelModel.stop();
-        gameView.dispose();
-        levelModel = nextLevelModel;
-        gameView = new GameView(this, levelModel);
+        stopGame();
+        startGame(nextLevelModel);
         gameView.setVisible(true);
         return true;
+    }
+
+    /**
+     * Gets the controller that applies the moves of Rockford in the current game
+     *
+     * @return Rockford update controller
+     */
+    public RockfordUpdateController getRockfordUpdateController() {
+        return rockfordUpdateController;
     }
 
     /**

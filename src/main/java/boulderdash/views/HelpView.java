@@ -18,7 +18,6 @@ public class HelpView extends JFrame {
     public HelpView() {
 
         // initializes the view
-        setVisible(true);
         setResizable(false);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setBounds(Options.WINDOW_X, Options.WINDOW_Y, WIDTH_PIXELS, HEIGHT_PIXELS);
@@ -35,9 +34,11 @@ public class HelpView extends JFrame {
                 If you want to lock the placement of the things, hit shift once (to unlock, re-hit shift)
                 Then, you can save & load your creation on game.
                 You have to place at least 3 diamonds and 1 rockford!
-                Have fun"""); // TODO replace with string from resources (i18n)
+                Have fun""");
 
         add(help, BorderLayout.CENTER);
+
+        setVisible(true);
     }
 
 }

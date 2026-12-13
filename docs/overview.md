@@ -39,7 +39,7 @@ He cannot enter these:
 - **Boulder:** falls, rolls and can be pushed.
 - **Brick wall:** is destroyed by a boulder or diamond that falls on it.
 - **Magic wall:** lets boulders through, see below.
-- **Expanding wall:** grows sideways into empty space.
+- **Expanding wall:** grows sideways into empty space, one cell to each side per step.
 - **Steel wall:** cannot be destroyed by falling elements.
 
 ### Falling, rolling and pushing
@@ -56,6 +56,9 @@ Boulders and diamonds are updated in steps. In each step one of them does the fi
    empty.
 
 Something that merely rests above Rockford does not hurt him: it has to be falling.
+
+Each element acts at most once per step, also when it moved or appeared in a cell that is examined later in
+the same step.
 
 ### Magic wall
 
@@ -135,19 +138,24 @@ in `src/main/resources`.
 ### Flow
 
 `NavigationBetweenViewController` switches between menu, game and editor. For a game it creates a
-`LevelModel`, which reads the file through `LevelLoadHelper`, and a `GameController` with its `GameView`.
-Views observe the models and repaint when notified.
+`LevelModel`, which reads the file through `LevelLoadHelper`, and a `GameController` with its `GameView`
+and `GameLoop`. Views observe the models and repaint when notified.
 
-### Threads
+### Game loop and threads
 
-Besides the Swing event thread, a running game has these:
+A game runs entirely on the Swing event thread. `GameLoop` uses a Swing timer that ticks every 25 ms. In
+each tick it does these, in this order:
 
-- **`LevelModel`**, every 25 ms: animates sprites and triggers repainting.
-- **`BoulderAndDiamondController`**, every 250 ms: falling, rolling, pushing, magic and expanding walls.
-- **`RockfordUpdateController`**, every 100 ms: applies Rockford's latest move.
+- **`RockfordUpdateController`**, every 4th tick (100 ms): applies Rockford's latest move from the keyboard.
+- **`BoulderAndDiamondController`**, every 10th tick (250 ms): falling, rolling, pushing, magic and
+  expanding walls.
+- **`LevelModel`**, every tick: animates the sprites and triggers repainting.
 
-Each sound also plays on its own thread. The game threads end when the game is won, lost or left with
-**Restart** or **Menu**.
+Nothing changes while the game is paused. Once the game is won or lost, the loop waits 8 ticks (200 ms), so
+that the final state can be seen, then stops and opens the win or lose window once. **Restart** and
+**Menu** stop the loop without a result. The tick counts are in `Options`.
+
+Each sound plays on its own thread.
 
 ### Errors
 
@@ -156,7 +164,6 @@ A level that cannot be loaded raises `LevelLoadException`. Sound failures are on
 
 ## Known limitations
 
-- The game threads share the grid without synchronisation.
 - The editor cannot place empty space and cannot make a boulder convertible, so magic walls in a new level
   only make boulders disappear.
 - The exit can appear somewhere Rockford cannot reach.

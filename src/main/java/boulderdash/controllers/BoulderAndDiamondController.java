@@ -2,7 +2,6 @@ package boulderdash.controllers;
 
 import boulderdash.models.ElementType;
 import boulderdash.helpers.Sound;
-import boulderdash.Options;
 import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.models.DirtModel;
 import boulderdash.models.DisplayableElementModel;
@@ -13,10 +12,11 @@ import boulderdash.models.LevelModel;
  * next potential position. Each object has a weight, which is used to compare
  * their power to destroy in the food chain.
  */
-public class BoulderAndDiamondController implements Runnable {
-    private static final int DEATH_DELAY_MILLIS = 25;
+public class BoulderAndDiamondController {
     private final LevelModel levelModel;
     private final AudioLoadHelper audioLoadHelper;
+    // cells that received an element in the current round, so that it does not act again in that round
+    private boolean[][] handled;
 
     /**
      * @param levelModel Level model
@@ -24,52 +24,51 @@ public class BoulderAndDiamondController implements Runnable {
     public BoulderAndDiamondController(LevelModel levelModel, AudioLoadHelper audioLoadHelper) {
         this.levelModel = levelModel;
         this.audioLoadHelper = audioLoadHelper;
-
-        // Start thread
-        Thread elementMovingThread = new Thread(this);
-        elementMovingThread.start();
     }
 
     /**
-     * Watches for elements to be moved
+     * Makes boulders and diamonds fall and walls expand, one round. Called by the game loop. Every element
+     * acts at most once per round.
      */
-    public void run() {
-        while (levelModel.isGameRunning()) {
-            if (!levelModel.getGamePaused()) {
-                /**
-                 * Scan the ground to detect the boulders & the diamonds, then make them
-                 * fall if necessary
-                 * Note: scan of the ground upside down: we want things to fall slowly!
-                 */
-                for (int x = levelModel.getSizeWidth() - 1; x >= 0; x--) {
-                    for (int y = levelModel.getSizeHeight() - 1; y >= 0; y--) {
-                        // Gets the type of actual DisplayableElementModel object scanned
-                        DisplayableElementModel elementModel = levelModel.getGroundLevelModel()[x][y];
+    public void step() {
+        handled = new boolean[levelModel.getSizeWidth()][levelModel.getSizeHeight()];
+        /*
+         * Scan the ground to detect the boulders & the diamonds, then make them
+         * fall if necessary
+         * Note: scan of the ground upside down: we want things to fall slowly!
+         */
+        for (int x = levelModel.getSizeWidth() - 1; x >= 0; x--) {
+            for (int y = levelModel.getSizeHeight() - 1; y >= 0; y--) {
+                if (handled[x][y]) {
+                    continue;
+                }
+                // Gets the type of actual DisplayableElementModel object scanned
+                DisplayableElementModel elementModel = levelModel.getGroundLevelModel()[x][y];
 
-                        if (elementModel == null) {
-                            elementModel = new DirtModel();
-                        }
+                if (elementModel == null) {
+                    elementModel = new DirtModel();
+                }
 
-                        ElementType type = elementModel.getType();
+                ElementType type = elementModel.getType();
 
-                        // If it is a boulder or a diamond...
-                        if (type == ElementType.BOULDER || type == ElementType.DIAMOND) {
-                            manageFall(x, y);
-                        } else if (type == ElementType.EXPANDING_WALL) {
-                            if (expandWall(x, y)) {
-                                x -= 1; // TODO assignment to loop variable, is this good?
-                            }
-                        }
-                    }
+                // If it is a boulder or a diamond...
+                if (type == ElementType.BOULDER || type == ElementType.DIAMOND) {
+                    manageFall(x, y);
+                } else if (type == ElementType.EXPANDING_WALL) {
+                    expandWall(x, y);
                 }
             }
-            try {
-                Thread.sleep(Options.PHYSICS_DELAY_MILLIS); // TODO is this best practice? what to do better than sleep(time)
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
         }
+    }
+
+    /**
+     * Marks a cell that received an element in this round
+     *
+     * @param x Horizontal position
+     * @param y Vertical position
+     */
+    private void markHandled(int x, int y) {
+        handled[x][y] = true;
     }
 
     /**
@@ -77,19 +76,16 @@ public class BoulderAndDiamondController implements Runnable {
      *
      * @param x Horizontal position
      * @param y Vertical position
-     * @return Whether the wall expanded to the left only
      */
-    private boolean expandWall(int x, int y) {
-        boolean toLeft = levelModel.getGroundLevelModel()[x - 1][y].getType() == ElementType.EMPTY;
-        boolean toRight = levelModel.getGroundLevelModel()[x + 1][y].getType() == ElementType.EMPTY;
-
-        if (toLeft) {
+    private void expandWall(int x, int y) {
+        if (levelModel.getGroundLevelModel()[x - 1][y].getType() == ElementType.EMPTY) {
             levelModel.expandThisWallToLeft(x, y);
+            markHandled(x - 1, y);
         }
-        if (toRight) {
+        if (levelModel.getGroundLevelModel()[x + 1][y].getType() == ElementType.EMPTY) {
             levelModel.expandThisWallToRight(x, y);
+            markHandled(x + 1, y);
         }
-        return toLeft && !toRight;
     }
 
     /**
@@ -111,24 +107,20 @@ public class BoulderAndDiamondController implements Runnable {
         // Then, process in case of the surrounding
         if (typeBelow == ElementType.EMPTY) {
             levelModel.makeThisDisplayableElementFall(x, y);
+            markHandled(x, y + 1);
         } else if (typeBelow == ElementType.BOULDER) {
             // Boulders have to roll if they hit another boulder
             if (levelModel.getGroundLevelModel()[x - 1][y + 1].getType() == ElementType.EMPTY) {
                 levelModel.makeThisBoulderSlideLeft(x, y);
+                markHandled(x - 1, y + 1);
             } else if (levelModel.getGroundLevelModel()[x + 1][y + 1].getType() == ElementType.EMPTY) {
                 levelModel.makeThisBoulderSlideRight(x, y);
+                markHandled(x + 1, y + 1);
             }
         } else if (typeBelow == ElementType.ROCKFORD && levelModel.getGroundLevelModel()[x][y].isFalling()) {
             levelModel.explodeGround(x, y + 1);
 
             audioLoadHelper.playSound(Sound.DIE);
-
-            try {
-                Thread.sleep(DEATH_DELAY_MILLIS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-
             levelModel.setGameRunning(false);
         } else if (typeBelow == ElementType.MAGIC_WALL) {
             if (levelModel.getGroundLevelModel()[x][y].getType() == ElementType.BOULDER
@@ -136,6 +128,7 @@ public class BoulderAndDiamondController implements Runnable {
                     levelModel.getGroundLevelModel()[x][y + 2].getType() == ElementType.EMPTY)) {
                 if (levelModel.getGroundLevelModel()[x][y].isConvertible()) {
                     levelModel.transformThisBoulderIntoADiamond(x, y);
+                    markHandled(x, y + 2);
                 } else {
                     levelModel.deleteThisBoulder(x, y);
                 }
@@ -144,8 +137,10 @@ public class BoulderAndDiamondController implements Runnable {
             levelModel.explodeThisBrickWall(x, y);
         } else if (typeLeft == ElementType.ROCKFORD && levelModel.getRockford().isRunningRight() && levelModel.getGroundLevelModel()[x + 1][y].getType() == ElementType.EMPTY) {
             levelModel.moveThisBoulderToRight(x, y);
+            markHandled(x + 1, y);
         } else if (typeRight == ElementType.ROCKFORD && levelModel.getRockford().isRunningLeft() && levelModel.getGroundLevelModel()[x - 1][y].getType() == ElementType.EMPTY) {
             levelModel.moveThisBoulderToLeft(x, y);
+            markHandled(x - 1, y);
         } else {
             levelModel.getGroundLevelModel()[x][y].setFalling(false);
         }

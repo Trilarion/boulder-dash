@@ -2,18 +2,16 @@ package boulderdash.helpers;
 
 import java.util.List;
 import java.io.IOException;
-import boulderdash.views.LevelEditorView;
-import boulderdash.views.MenuLevelSelector;
 import org.jetbrains.annotations.NotNull;
+
+import javax.swing.*;
 
 /**
  * Level selector helper
  */
-public class LevelSelectorHelper {
-    private final LevelEditorView levelEditorView;
+public final class LevelSelectorHelper {
 
-    public LevelSelectorHelper(LevelEditorView levelEditorView) {
-        this.levelEditorView = levelEditorView;
+    private LevelSelectorHelper() {
     }
 
     /**
@@ -34,23 +32,11 @@ public class LevelSelectorHelper {
     }
 
     /**
-     * Creates the level list
+     * Creates the level list. The first level, if any, is selected.
      *
      * @return Level list selector
      */
-    public @NotNull MenuLevelSelector createLevelList() { // TODO this can become static and later go into a helper class
-        String[] availableLevels = listAvailableLevels();
-
-        // Proceed available levels listing
-        MenuLevelSelector menuLevelList = new MenuLevelSelector(availableLevels, levelEditorView);
-
-        if (availableLevels.length > 0) {
-            menuLevelList.setChoiceValue(availableLevels[0]);
-            menuLevelList.setSelectedIndex(0);
-        }
-
-        menuLevelList.addActionListener(menuLevelList);
-
-        return menuLevelList;
+    public static @NotNull JComboBox<String> createLevelList() {
+        return new JComboBox<>(listAvailableLevels());
     }
 }

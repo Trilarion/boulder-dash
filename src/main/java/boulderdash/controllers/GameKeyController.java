@@ -1,6 +1,5 @@
 package boulderdash.controllers;
 
-import boulderdash.helpers.AudioLoadHelper;
 import boulderdash.models.DisplayableElementModel;
 import boulderdash.models.LevelModel;
 import org.jetbrains.annotations.NotNull;
@@ -16,12 +15,12 @@ public class GameKeyController implements KeyListener {
     private final @NotNull RockfordUpdateController rockfordUpdateController;
 
     /**
-     * @param levelModel Level model
+     * @param levelModel               Level model
+     * @param rockfordUpdateController Applies the moves of Rockford on the game loop
      */
-    public GameKeyController(LevelModel levelModel, AudioLoadHelper audioLoadHelper) {
+    public GameKeyController(LevelModel levelModel, @NotNull RockfordUpdateController rockfordUpdateController) {
         this.levelModel = levelModel;
-        new BoulderAndDiamondController(levelModel, audioLoadHelper);
-        rockfordUpdateController = new RockfordUpdateController(levelModel);
+        this.rockfordUpdateController = rockfordUpdateController;
     }
 
     /**

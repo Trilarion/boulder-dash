@@ -66,7 +66,6 @@ class LevelModelNonSquareTest {
 
         assertEquals(WIDTH, level.getRockfordPositionX());
         assertEquals(2, level.getRockfordPositionY());
-        level.setGameRunning(false);
     }
 
     @Test
@@ -86,7 +85,6 @@ class LevelModelNonSquareTest {
                     }
                 }
             }
-            level.setGameRunning(false);
         }
 
         assertTrue(rightmostExit > HEIGHT + 2 * Options.BORDER_SIZE, "rightmost exit column " + rightmostExit);

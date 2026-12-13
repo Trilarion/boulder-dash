@@ -56,7 +56,6 @@ class LevelModelExitTest {
             assertTrue(level.isGameRunning());
             assertSame(level.getRockford(), level.getDisplayableElement(2, 1));
             assertEquals(1, countExits(level));
-            level.setGameRunning(false);
         }
     }
 
@@ -75,7 +74,6 @@ class LevelModelExitTest {
             level.setPositionOfRockford(x, 1);
 
             assertEquals(1, countExits(level));
-            level.setGameRunning(false);
         }
     }
 

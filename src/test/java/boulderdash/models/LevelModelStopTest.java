@@ -1,6 +1,7 @@
 package boulderdash.models;
 
 import boulderdash.controllers.BoulderAndDiamondController;
+import boulderdash.controllers.GameLoop;
 import boulderdash.controllers.RockfordUpdateController;
 import org.junit.jupiter.api.Test;
 
@@ -12,24 +13,26 @@ import static org.junit.jupiter.api.Assertions.*;
 class LevelModelStopTest {
 
     @Test
-    void stopEndsAllGameThreads() throws Exception {
+    void aGameStartsNoThreads() throws Exception {
         Set<Thread> before = new HashSet<>(Thread.getAllStackTraces().keySet());
 
-        // a game consists of the model and these two controllers, each with its own thread
+        // a game consists of the model, the two controllers and the loop, which runs on the event thread
         LevelModel level = new LevelModel("01", null);
-        new BoulderAndDiamondController(level, null);
-        new RockfordUpdateController(level);
+        RockfordUpdateController rockfordController = new RockfordUpdateController(level);
+        BoulderAndDiamondController boulderController = new BoulderAndDiamondController(level, null);
+        new GameLoop(level, rockfordController, boulderController, won -> fail("no result expected"));
 
         Set<Thread> started = new HashSet<>(Thread.getAllStackTraces().keySet());
         started.removeAll(before);
-        assertTrue(started.size() >= 3, "started " + started);
+        assertTrue(started.isEmpty(), "started " + started);
+    }
+
+    @Test
+    void stopEndsTheGame() throws Exception {
+        LevelModel level = new LevelModel("01", null);
 
         level.stop();
 
-        for (Thread thread : started) {
-            thread.join(2000);
-            assertFalse(thread.isAlive(), "still running: " + thread);
-        }
         assertFalse(level.isGameRunning());
     }
 }

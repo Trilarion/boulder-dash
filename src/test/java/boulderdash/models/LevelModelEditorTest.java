@@ -265,11 +265,11 @@ class LevelModelEditorTest {
     }
 
     @Test
-    void updateSpritesReplacesMissingCellWithDirt() {
+    void animateSpritesReplacesMissingCellWithDirt() {
         LevelModel level = newEditorLevel();
         level.getGroundLevelModel()[3][3] = null;
 
-        level.updateSprites(3, 3);
+        level.animateSprites();
 
         assertInstanceOf(DirtModel.class, level.getGroundLevelModel()[3][3]);
     }

@@ -2,7 +2,6 @@ package boulderdash.views;
 
 import boulderdash.Options;
 import boulderdash.models.LevelModel;
-import boulderdash.ui.UIHelper;
 import boulderdash.utils.Observer;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,14 +47,6 @@ public abstract class GroundView extends JPanel implements Observer<String> {
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
                     g.drawImage(levelModel.getImage(x, y), (x * Options.SPRITE_SIZE_X), (y * Options.SPRITE_SIZE_Y), this);
-                }
-            }
-
-            if (!levelModel.isGameRunning()) {
-                if (!levelModel.getRockford().getHasExploded()) {
-                    UIHelper.displayWin();
-                } else {
-                    UIHelper.displayLose();
                 }
             }
         } else {

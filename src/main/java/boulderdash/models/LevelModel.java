@@ -19,7 +19,7 @@ import java.util.Objects;
  * going to modify the model in function of the game panel. The model notifies
  * the view when there are changes on it.
  */
-public class LevelModel extends Observable<String> implements Runnable {
+public class LevelModel extends Observable<String> {
 
     /**
      * What a level model is used for
@@ -27,9 +27,6 @@ public class LevelModel extends Observable<String> implements Runnable {
     public enum Mode {
         GAME, EDITOR
     }
-
-    private static final int REFRESH_DELAY_MILLIS = 200;
-    private static final int EXPLOSION_DELAY_MILLIS = 50;
 
     private final AudioLoadHelper audioLoadHelper;
     private DisplayableElementModel[][] groundGrid;
@@ -43,8 +40,7 @@ public class LevelModel extends Observable<String> implements Runnable {
     private RockfordModel rockford;
     private GameInformationModel gameInformationModel;
     private int rockfordPositionX, rockfordPositionY;
-    // read by the game threads, set from the event thread
-    private volatile boolean gameRunning;
+    private boolean gameRunning;
     private boolean gamePaused;
     // a level has at most one exit door, see spawnExit()
     private boolean exitSpawned;
@@ -75,7 +71,6 @@ public class LevelModel extends Observable<String> implements Runnable {
 
         if (this.mode == Mode.GAME) {
             initRockford();
-            initThreadAnimator();
         }
     }
 
@@ -110,17 +105,6 @@ public class LevelModel extends Observable<String> implements Runnable {
         }
 
         createLimits();
-    }
-
-    /**
-     * Initializes the animator thread
-     */
-    private void initThreadAnimator() {
-        /*
-         * Sprite animation thread
-         */
-        Thread spriteAnimator = new Thread(this);
-        spriteAnimator.start();
     }
 
     /**
@@ -468,40 +452,19 @@ public class LevelModel extends Observable<String> implements Runnable {
     }
 
     /**
-     * Update the current sprite Notifies the observers
-     *
-     * @param x Sprite block horizontal position
-     * @param y Sprite block vertical position
+     * Advances the animation of all sprites, then notifies the observers once.
      */
-    public void updateSprites(int x, int y) {
-        if (groundGrid[x][y] == null) {
-            groundGrid[x][y] = new DirtModel();
-        }
-
-        groundGrid[x][y].update(System.currentTimeMillis());
-        localNotifyObservers();
-    }
-
-    /**
-     * Update all the sprites So that they can be animated
-     */
-    public void run() {
-        while (gameRunning) {
-            if (!gamePaused) {
-                for (int x = 0; x < sizeWidth; x++) {
-                    for (int y = 0; y < sizeHeight; y++) {
-                        updateSprites(x, y);
-                    }
+    public void animateSprites() {
+        long time = System.currentTimeMillis();
+        for (int x = 0; x < sizeWidth; x++) {
+            for (int y = 0; y < sizeHeight; y++) {
+                if (groundGrid[x][y] == null) {
+                    groundGrid[x][y] = new DirtModel();
                 }
-            }
-
-            try {
-                Thread.sleep(Options.ANIMATION_DELAY_MILLIS); // TODO is this best practice? what to do better than sleep(time)
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
+                groundGrid[x][y].update(time);
             }
         }
+        localNotifyObservers();
     }
 
     /**
@@ -592,8 +555,7 @@ public class LevelModel extends Observable<String> implements Runnable {
     }
 
     /**
-     * Ends a game that is being left, which lets its threads finish. Unlike
-     * {@link #setGameRunning(boolean)} it does not notify the views, so no result is shown.
+     * Ends a game that is being left. Unlike {@link #setGameRunning(boolean)} it does not notify the views.
      */
     public void stop() {
         gameRunning = false;
@@ -606,12 +568,6 @@ public class LevelModel extends Observable<String> implements Runnable {
      */
     public void setGameRunning(boolean gameRunning) {
         this.gameRunning = gameRunning;
-        // Timer to refresh the view properly...
-        try {
-            Thread.sleep(REFRESH_DELAY_MILLIS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
         localNotifyObservers();
     }
 
@@ -650,13 +606,6 @@ public class LevelModel extends Observable<String> implements Runnable {
         groundGrid[x + 1][y - 1] = new EmptyModel();
         groundGrid[x - 1][y - 1] = new EmptyModel();
         rockford.setHasExploded(true);
-
-        // Again a sleep to notify the observers properly
-        try {
-            Thread.sleep(EXPLOSION_DELAY_MILLIS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
         localNotifyObservers();
     }
 

@@ -27,19 +27,24 @@ public final class Options {
     public static final int MIN_DIAMONDS = 3;
 
     /**
-     * Pause between two rounds of the sprite animation (ms)
+     * Time between two ticks of the game loop (ms). The sprites are animated on every tick.
      */
-    public static final int ANIMATION_DELAY_MILLIS = 25;
+    public static final int TICK_MILLIS = 25;
 
     /**
-     * Pause between two rounds of falling and expanding elements (ms)
+     * Ticks between two moves of Rockford (100 ms)
      */
-    public static final int PHYSICS_DELAY_MILLIS = 250;
+    public static final int ROCKFORD_TICKS = 4;
 
     /**
-     * Pause between two moves of Rockford (ms)
+     * Ticks between two rounds of falling and expanding elements (250 ms)
      */
-    public static final int ROCKFORD_DELAY_MILLIS = 100;
+    public static final int PHYSICS_TICKS = 10;
+
+    /**
+     * Ticks between the end of a game and showing its result (200 ms)
+     */
+    public static final int END_TICKS = 8;
 
     /**
      * Time one animation frame is shown (ms)
