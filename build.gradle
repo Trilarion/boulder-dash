@@ -14,7 +14,7 @@ java {
 }
 
 application {
-    mainClass = 'boulderdash.Game'
+    mainClass = 'boulderdash.app.Main'
 }
 
 repositories {

@@ -1,0 +1,164 @@
+package boulderdash.client.viewmodel;
+
+import boulderdash.client.service.AudioService;
+import boulderdash.client.service.DialogService;
+import boulderdash.client.service.Navigator;
+import boulderdash.client.service.Sound;
+import boulderdash.model.Direction;
+import boulderdash.model.Game;
+import boulderdash.model.GameEvent;
+import boulderdash.model.InvalidLevelException;
+import boulderdash.model.Level;
+import boulderdash.storage.LevelLoadException;
+import boulderdash.storage.LevelStore;
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerWrapper;
+import javafx.beans.property.ReadOnlyLongProperty;
+import javafx.beans.property.ReadOnlyLongWrapper;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.random.RandomGenerator;
+
+/**
+ * A running game. Turns what happens in it into sounds, and can start the level again.
+ */
+public final class GameViewModel {
+    private final LevelStore store;
+    private final String levelId;
+    private final AudioService audio;
+    private final DialogService dialogs;
+    private final Navigator navigator;
+
+    private Game game;
+
+    private final ReadOnlyIntegerWrapper score = new ReadOnlyIntegerWrapper();
+    private final ReadOnlyIntegerWrapper remainingDiamonds = new ReadOnlyIntegerWrapper();
+    private final ReadOnlyLongWrapper revision = new ReadOnlyLongWrapper();
+
+    /**
+     * @param levelId Level to play
+     * @throws LevelLoadException    if the level cannot be loaded
+     * @throws InvalidLevelException if the level cannot be played
+     */
+    public GameViewModel(@NotNull LevelStore store, @NotNull String levelId, @NotNull AudioService audio,
+                         @NotNull DialogService dialogs, @NotNull Navigator navigator)
+            throws LevelLoadException, InvalidLevelException {
+        this.store = store;
+        this.levelId = levelId;
+        this.audio = audio;
+        this.dialogs = dialogs;
+        this.navigator = navigator;
+        startGame();
+        audio.stopMusic();
+        audio.play(Sound.NEW);
+    }
+
+    private void startGame() throws LevelLoadException, InvalidLevelException {
+        game = new Game(store.load(levelId), RandomGenerator.getDefault(), this::handle);
+        update();
+    }
+
+    private void handle(GameEvent event) {
+        switch (event) {
+            case DIAMOND_COLLECTED -> audio.play(Sound.COIN);
+            case WALL_BUMPED -> audio.play(Sound.TOUCH);
+            case ROCKFORD_HIT -> audio.play(Sound.DIE);
+            case WON -> navigator.showResult(true);
+            case LOST -> navigator.showResult(false);
+        }
+    }
+
+    private void update() {
+        score.set(game.getScore());
+        remainingDiamonds.set(game.getRemainingDiamonds());
+        revision.set(revision.get() + 1);
+    }
+
+    /**
+     * Advances the game. Has to be called at a steady rate.
+     */
+    public void tick() {
+        long before = game.getTicks();
+        game.tick();
+        if (game.getTicks() != before) {
+            update();
+        }
+    }
+
+    public @NotNull ReadOnlyIntegerProperty scoreProperty() {
+        return score.getReadOnlyProperty();
+    }
+
+    public @NotNull ReadOnlyIntegerProperty remainingDiamondsProperty() {
+        return remainingDiamonds.getReadOnlyProperty();
+    }
+
+    /**
+     * @return Changes whenever the level has to be drawn again
+     */
+    public @NotNull ReadOnlyLongProperty revisionProperty() {
+        return revision.getReadOnlyProperty();
+    }
+
+    public @NotNull Level getLevel() {
+        return game.getLevel();
+    }
+
+    /**
+     * @return Direction in which Rockford runs, null if he stands
+     */
+    public @Nullable Direction getRockfordDirection() {
+        return game.getRockfordDirection();
+    }
+
+    /**
+     * @return Number of ticks since the start of the game, for animations
+     */
+    public long getTicks() {
+        return game.getTicks();
+    }
+
+    /**
+     * Lets Rockford run in a direction
+     *
+     * @param direction Direction
+     */
+    public void run(@NotNull Direction direction) {
+        game.run(direction);
+    }
+
+    /**
+     * Lets Rockford stand
+     */
+    public void stand() {
+        game.stand();
+    }
+
+    /**
+     * Pauses the game or continues it
+     */
+    public void togglePause() {
+        game.setPaused(!game.isPaused());
+    }
+
+    /**
+     * Starts the level again. If it cannot be loaded again, the current game goes on.
+     */
+    public void restart() {
+        try {
+            startGame();
+        } catch (LevelLoadException | InvalidLevelException e) {
+            dialogs.showError("The level could not be restarted", e);
+            return;
+        }
+        audio.play(Sound.NEW);
+    }
+
+    /**
+     * Leaves the game and goes back to the menu
+     */
+    public void showMenu() {
+        navigator.showMenu();
+    }
+}
