@@ -34,7 +34,7 @@ public class DiamondModel extends DisplayableElementModel {
 
     private long previousTime;
     private int currentFrame;
-    private long speed;
+    private final long speed = Options.FRAME_DURATION_MILLIS;
     private ArrayList<Image> framesDiamond;
 
 
@@ -54,12 +54,8 @@ public class DiamondModel extends DisplayableElementModel {
             // Update the animation
             previousTime = time;
 
-            try {
-                currentFrame += 1;
-                setSprite(framesDiamond.get(currentFrame));
-            } catch (IndexOutOfBoundsException e) {
-                currentFrame = 0;
-            }
+            currentFrame = (currentFrame + 1) % framesDiamond.size();
+            setSprite(framesDiamond.get(currentFrame));
         }
     }
 

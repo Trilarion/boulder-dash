@@ -17,34 +17,27 @@ class DiamondModelTest {
     void updateAdvancesToTheNextFrame() {
         DiamondModel diamond = new DiamondModel();
 
-        diamond.update(1);
+        diamond.update(100);
         Image firstFrame = diamond.getSprite();
-        diamond.update(2);
+        diamond.update(199);
+        assertSame(firstFrame, diamond.getSprite());
+        diamond.update(200);
 
         assertNotSame(firstFrame, diamond.getSprite());
     }
 
     @Test
-    void animationWrapsAroundAfterLastFrameWithoutFailing() {
+    void animationRepeatsAfterEightFrames() {
         DiamondModel diamond = new DiamondModel();
 
-        // Frame 1 is the first frame the animation shows after construction.
-        diamond.update(1);
+        diamond.update(100);
         Image firstFrame = diamond.getSprite();
-
-        // Frames 2..7 play; the sprite is then the last of the 8 frames.
-        for (long t = 2; t <= 7; t++) {
+        for (long t = 200; t <= 800; t += 100) {
             diamond.update(t);
+            assertNotSame(firstFrame, diamond.getSprite(), "time " + t);
         }
-        Image lastFrame = diamond.getSprite();
-        assertNotSame(firstFrame, lastFrame);
 
-        // The overflowing step must not throw and keeps the last frame on screen.
-        diamond.update(8);
-        assertSame(lastFrame, diamond.getSprite());
-
-        // After wrapping, the animation starts over from the first frame.
-        diamond.update(9);
+        diamond.update(900);
         assertSame(firstFrame, diamond.getSprite());
     }
 

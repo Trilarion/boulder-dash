@@ -60,13 +60,8 @@ public class MagicWallModel extends DisplayableElementModel {
             // Update animation
             previousTime = time;
 
-            try {
-                currentFrame += 1;
-
-                setSprite(framesMagicWall.get(currentFrame));
-            } catch (IndexOutOfBoundsException e) {
-                currentFrame = 0;
-            }
+            currentFrame = (currentFrame + 1) % framesMagicWall.size();
+            setSprite(framesMagicWall.get(currentFrame));
         }
     }
 

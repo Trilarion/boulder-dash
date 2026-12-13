@@ -111,21 +111,10 @@ public class RockfordModel extends DisplayableElementModel {
         if (time - previousTime >= speed) {
             // Update the animation
             previousTime = time;
-            try {
-                currentFrame += 1;
-
-                if (isStaying) {
-                    setSprite(framesBlinking.get(currentFrame));
-                } else if (isRunningLeft) {
-                    setSprite(framesRunningLeft.get(currentFrame));
-                } else if (isRunningRight) {
-                    setSprite(framesRunningRight.get(currentFrame));
-                } else if (isRunningUpOrDown()) {
-                    setSprite(framesRunningUpOrDown.get(currentFrame));
-                }
-            } catch (IndexOutOfBoundsException e) {
-                currentFrame = 0;
-            }
+            ArrayList<Image> frames = isStaying ? framesBlinking : isRunningLeft ? framesRunningLeft
+                    : isRunningRight ? framesRunningRight : framesRunningUpOrDown;
+            currentFrame = (currentFrame + 1) % frames.size();
+            setSprite(frames.get(currentFrame));
         }
     }
 

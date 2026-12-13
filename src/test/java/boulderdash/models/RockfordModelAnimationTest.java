@@ -71,6 +71,20 @@ class RockfordModelAnimationTest {
     }
 
     @Test
+    void runningUpAfterRunningLeftShowsTheUpSprite() {
+        RockfordModel rockford = new RockfordModel();
+        Image up = rockford.getSprite();
+        rockford.startRunningLeft();
+        rockford.update(100);
+        assertNotSame(up, rockford.getSprite());
+
+        rockford.startRunningUp();
+        rockford.update(100);
+
+        assertSame(up, rockford.getSprite());
+    }
+
+    @Test
     void startStayingRestartsTheBlinkAnimation() {
         RockfordModel rockford = new RockfordModel();
         rockford.startStaying();
