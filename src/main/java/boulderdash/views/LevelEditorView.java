@@ -167,8 +167,8 @@ public class LevelEditorView extends JFrame {
 
         unloadableLevel = null;
 
-        // Value didn't change?
-        if (selectedLevelValue.equals(selectedLevel)) {
+        // Nothing selected, as for a new level, or value didn't change?
+        if (selectedLevelValue == null || selectedLevelValue.equals(selectedLevel)) {
             return;
         }
 
