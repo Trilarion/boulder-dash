@@ -1,5 +1,6 @@
 package boulderdash.client.service;
 
+import boulderdash.model.Game;
 import javafx.animation.AnimationTimer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,7 +12,7 @@ import java.util.concurrent.TimeUnit;
  * never changed while it is painted.
  */
 public final class GameTimer {
-    static final long TICK_NANOS = TimeUnit.MILLISECONDS.toNanos(25);
+    static final long TICK_NANOS = TimeUnit.SECONDS.toNanos(1) / Game.TICKS_PER_SECOND;
 
     /**
      * Ticks that can be made up for if the timer is late. Further ones are dropped, so that the game does not

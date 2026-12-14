@@ -2,6 +2,8 @@ package boulderdash.model;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.OptionalInt;
+
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,5 +48,15 @@ class LevelTest {
         assertEquals(3, level.count(ElementType.DIAMOND));
         assertEquals(Optional.of(new Position(2, 2)), level.findRockford());
         assertTrue(new Level(2, 2).findRockford().isEmpty());
+    }
+
+    @Test
+    void quotaAndTimeLimitAreOptionalButPositive() {
+        Level level = new Level(1, 1);
+        assertTrue(level.getDiamondQuota().isEmpty());
+        assertTrue(level.getTimeLimit().isEmpty());
+
+        assertThrows(IllegalArgumentException.class, () -> level.setDiamondQuota(OptionalInt.of(0)));
+        assertThrows(IllegalArgumentException.class, () -> level.setTimeLimit(OptionalInt.of(-1)));
     }
 }

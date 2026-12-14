@@ -11,6 +11,10 @@ public enum GameEvent {
      */
     ROCKFORD_HIT,
     /**
+     * The time limit of the level was reached
+     */
+    TIME_UP,
+    /**
      * The game was won. Reported once, after a short delay.
      */
     WON,

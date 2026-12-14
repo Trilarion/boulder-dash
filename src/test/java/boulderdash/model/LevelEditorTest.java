@@ -3,6 +3,7 @@ package boulderdash.model;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -90,8 +91,29 @@ class LevelEditorTest {
         assertDoesNotThrow(() -> new LevelEditor(GamePlayer.parse("***R")).validate());
     }
 
+    @Test
+    void quotaCannotBeHigherThanTheDiamondsThatCanBeCollected() {
+        assertEquals("The level has only 3 diamonds to collect!", problem(withQuota(4, "***R")));
+        assertDoesNotThrow(() -> new LevelEditor(withQuota(3, "***R")).validate());
+
+        // only a magic wall turns convertible boulders into diamonds
+        assertEquals("The level has only 3 diamonds to collect!", problem(withQuota(4, "***Rco")));
+        assertEquals("The level has only 4 diamonds to collect!", problem(withQuota(5, "***RcoM")));
+        assertDoesNotThrow(() -> new LevelEditor(withQuota(4, "***RcoM")).validate());
+    }
+
+    private static Level withQuota(int quota, String row) {
+        Level level = GamePlayer.parse(row);
+        level.setDiamondQuota(OptionalInt.of(quota));
+        return level;
+    }
+
     private static String problem(String level) {
-        LevelEditor editor = new LevelEditor(GamePlayer.parse(level));
+        return problem(GamePlayer.parse(level));
+    }
+
+    private static String problem(Level level) {
+        LevelEditor editor = new LevelEditor(level);
         return assertThrows(InvalidLevelException.class, editor::validate).getMessage();
     }
 }

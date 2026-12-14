@@ -1,5 +1,6 @@
 package boulderdash.client.service;
 
+import boulderdash.model.GameResult;
 import boulderdash.model.InvalidLevelException;
 import boulderdash.storage.LevelLoadException;
 import org.jetbrains.annotations.NotNull;
@@ -33,9 +34,9 @@ public interface Navigator {
     /**
      * Opens the result of a game in an additional window
      *
-     * @param won Whether the player won the game
+     * @param result How the game ended
      */
-    void showResult(boolean won);
+    void showResult(@NotNull GameResult result);
 
     /**
      * Ends the application

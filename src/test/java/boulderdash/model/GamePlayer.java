@@ -5,6 +5,7 @@ import boulderdash.storage.LevelStore;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 
 /**
@@ -37,6 +38,10 @@ final class GamePlayer {
 
     static GamePlayer level(String... rows) throws InvalidLevelException {
         return new GamePlayer(parse(rows), 0);
+    }
+
+    static GamePlayer level(Level level) throws InvalidLevelException {
+        return new GamePlayer(level, 0);
     }
 
     static Level parse(String... rows) {
@@ -121,6 +126,10 @@ final class GamePlayer {
         return game.getRemainingDiamonds();
     }
 
+    OptionalInt remainingSeconds() {
+        return game.getRemainingSeconds();
+    }
+
     boolean isRunning() {
         return game.isRunning();
     }
@@ -128,6 +137,11 @@ final class GamePlayer {
     /** True if won, false if lost, null as long as nothing was reported. */
     Boolean result() {
         return won;
+    }
+
+    /** How the game ended, null while it is running. */
+    GameResult ending() {
+        return game.getResult();
     }
 
     /** What happened, except for the result. */

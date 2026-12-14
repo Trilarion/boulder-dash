@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -75,7 +76,7 @@ class GameViewModelTest {
         // the exit can only be on the other cell
         game.run(Direction.LEFT);
         tick(game);
-        assertEquals(List.of("won"), services.takeCalls());
+        assertEquals(List.of("result WON"), services.takeCalls());
     }
 
     @Test
@@ -123,6 +124,48 @@ class GameViewModelTest {
         assertEquals(ElementType.DIAMOND, game.getLevel().get(2, 1).getType());
         assertNotEquals(revision, game.revisionProperty().get());
         assertEquals(List.of("play NEW"), services.takeCalls());
+    }
+
+    @Test
+    void remainingTimeIsShownAndItsEndIsHeard() throws Exception {
+        save(ElementType.ROCKFORD, ElementType.DIAMOND);
+        Level level = store.load("09");
+        level.setTimeLimit(OptionalInt.of(2));
+        store.save("09", level);
+        GameViewModel game = new GameViewModel(store, "09", services, services, services);
+        services.takeCalls();
+        assertEquals(2, game.remainingSecondsProperty().get());
+
+        tick(game);
+        assertEquals(1, game.remainingSecondsProperty().get());
+        tick(game);
+        assertEquals(0, game.remainingSecondsProperty().get());
+        assertEquals(List.of("play DIE"), services.takeCalls());
+        tick(game);
+        assertEquals(List.of("result TIME_UP"), services.takeCalls());
+
+        game.restart();
+        assertEquals(2, game.remainingSecondsProperty().get());
+    }
+
+    @Test
+    void beingHitIsShownAndHeard() throws Exception {
+        Level level = new Level(1, 3);
+        level.set(new Position(1, 1), new Element(ElementType.BOULDER));
+        level.set(new Position(1, 2), new Element(ElementType.EMPTY));
+        level.set(new Position(1, 3), new Element(ElementType.ROCKFORD));
+        store.save("09", level);
+        GameViewModel game = new GameViewModel(store, "09", services, services, services);
+        services.takeCalls();
+
+        tick(game);
+
+        assertEquals(List.of("play DIE", "result ROCKFORD_HIT"), services.takeCalls());
+    }
+
+    @Test
+    void noTimeIsShownWithoutALimit() throws Exception {
+        assertNull(start(ElementType.ROCKFORD).remainingSecondsProperty().get());
     }
 
     @Test

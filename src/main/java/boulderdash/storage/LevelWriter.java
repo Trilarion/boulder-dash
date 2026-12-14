@@ -52,6 +52,8 @@ final class LevelWriter {
         append(size, LevelFormat.WIDTH).setTextContent(String.valueOf(width));
         append(size, LevelFormat.HEIGHT).setTextContent(String.valueOf(height));
 
+        appendRules(root, level);
+
         org.w3c.dom.Element grid = append(root, LevelFormat.GRID);
         grid.setAttribute(LevelFormat.STATE, LevelFormat.INITIAL_STATE);
         for (int y = 0; y < height; y++) {
@@ -64,6 +66,17 @@ final class LevelWriter {
             }
         }
         return serialize(document);
+    }
+
+    private static void appendRules(org.w3c.dom.Element root, Level level) {
+        if (level.getDiamondQuota().isEmpty() && level.getTimeLimit().isEmpty()) {
+            return;
+        }
+        org.w3c.dom.Element rules = append(root, LevelFormat.RULES);
+        level.getDiamondQuota().ifPresent(quota ->
+                append(rules, LevelFormat.DIAMOND_QUOTA).setTextContent(String.valueOf(quota)));
+        level.getTimeLimit().ifPresent(seconds ->
+                append(rules, LevelFormat.TIME_LIMIT).setTextContent(String.valueOf(seconds)));
     }
 
     private static void appendSprite(org.w3c.dom.Element item, Element element) {

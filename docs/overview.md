@@ -6,13 +6,15 @@ This document describes the rules of the game, how its mechanics work and how th
 
 You steer Rockford through a cave. Collect the diamonds, then leave through the exit door.
 
-- **Diamonds:** you have to collect as many diamonds as the level started with. The score counts every
-  diamond you collect.
+- **Diamonds:** a level can set how many diamonds you have to collect. If it does not, it is as many as the level
+  started with. The score counts every diamond you collect.
 - **Exit:** a level has at most **one exit door**. It appears once you have collected enough diamonds.
   A second exit is not allowed, so collecting further diamonds, for example ones made by a magic wall,
   does not add another one.
 - **Winning:** walk into the exit door.
-- **Losing:** a falling boulder or diamond hits Rockford. There are no lives and there is no time limit.
+- **Losing:** a falling boulder or diamond hits Rockford. If the level has a time limit, you
+  also lose when the time is up, but not if you reach the exit at the last moment. The time stands still while the
+  game is paused. There are no lives.
 
 ### Controls
 
@@ -86,6 +88,10 @@ bundled one takes precedence over it.
 - Move the cursor with the arrow keys and place the selected element with the space bar.
 - Shift switches continuous placement on and off.
 - A level can only be saved with at least 3 diamonds and with Rockford. It can hold only one Rockford.
+- **Diamonds needed** and **Time limit** (in seconds) are optional. If they are empty, all diamonds are needed and
+  there is no limit. More diamonds than the level can supply are refused when saving: these are its diamonds and, if it
+  has a magic wall, its convertible boulders.
+- Enter in one of these fields, or a click on the level, gives the keyboard back to the level.
 - **Delete** removes your saved level. A bundled level cannot be deleted; deleting your changed copy of it
   brings the original back.
 - A level file that cannot be loaded is reported, and can be removed with **Delete**.
@@ -106,6 +112,10 @@ Each level is an XML file named `levelNN.xml`:
         <width>25</width>
         <height>25</height>
     </size>
+    <rules>
+        <diamonds>6</diamonds>
+        <time>120</time>
+    </rules>
     <grid state="initial">
         <line index="0">
             <item index="0">
@@ -115,6 +125,9 @@ Each level is an XML file named `levelNN.xml`:
     </grid>
 </bd-level>
 ```
+
+`rules` and each value in it are optional: the number of diamonds to collect and the time limit in seconds, both whole
+numbers of at least 1.
 
 Size and indices do not include the steel border. Valid sprite names are `black` (empty space), `boulder`,
 `brickwall`, `diamond`, `dirt`, `expandingwall`, `magicwall`, `rockford` and `steelwall`. A file cannot
@@ -166,12 +179,14 @@ ahead. In each tick, `Game` does these, in this order:
 - Every 4th tick (100 ms): the latest move of Rockford. It is dropped if something has moved into the way since the
   key was pressed.
 - Every 10th tick (250 ms): a round of falling, rolling, pushing, magic and expanding walls.
+- Last, the time limit. The time is counted in ticks, 40 per second (`Game.TICKS_PER_SECOND`).
 
 Then the level is drawn. `Sprites` picks the frame of an animation from the number of ticks, so that no element stores
 its own state for this.
 
 Nothing changes while the game is paused. Once the game is won or lost, `Game` waits 8 ticks (200 ms), so that the
 final state can be seen, then reports the result once, which opens the result window.
+It tells whether the game was won, Rockford was hit or the time was up (`GameResult`).
 
 Music and sound effects are played by JavaFX in the background. On Linux, this needs the FFmpeg libraries of the
 system.
@@ -189,6 +204,8 @@ automatic player and compares the games with the recordings in `src/test/resourc
 of the rules, copy the new recordings there from `build/replay`.
 
 ## Known limitations
+
+Ideas for some of these and for new features are in [open_questions.md](open_questions.md).
 
 - The editor cannot place empty space and cannot make a boulder convertible, so magic walls in a new level
   only make boulders disappear.

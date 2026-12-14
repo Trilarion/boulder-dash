@@ -4,6 +4,7 @@ import boulderdash.client.service.AudioService;
 import boulderdash.client.service.DialogService;
 import boulderdash.client.service.Navigator;
 import boulderdash.client.service.Sound;
+import boulderdash.model.GameResult;
 import boulderdash.model.InvalidLevelException;
 import boulderdash.storage.LevelLoadException;
 
@@ -79,8 +80,8 @@ final class FakeServices implements AudioService, DialogService, Navigator {
     }
 
     @Override
-    public void showResult(boolean won) {
-        calls.add(won ? "won" : "lost");
+    public void showResult(GameResult result) {
+        calls.add("result " + result);
     }
 
     @Override

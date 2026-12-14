@@ -6,6 +6,7 @@ import boulderdash.model.Level;
 import boulderdash.model.Position;
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
@@ -17,6 +18,7 @@ import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.OptionalInt;
 
 /**
  * Converts the XML of a level file to a level.
@@ -24,6 +26,7 @@ import java.io.InputStream;
 final class LevelReader {
     private static final String ROOT = "/" + LevelFormat.ROOT + "/";
     private static final String SIZE = ROOT + LevelFormat.SIZE + "/";
+    private static final String RULES = ROOT + LevelFormat.RULES + "/";
     private static final String SPRITES = ROOT + LevelFormat.GRID
             + "[@" + LevelFormat.STATE + "='" + LevelFormat.INITIAL_STATE + "']/"
             + LevelFormat.LINE + "/" + LevelFormat.ITEM + "/" + LevelFormat.SPRITE + "[1]";
@@ -41,6 +44,8 @@ final class LevelReader {
         try {
             Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(content);
             Level level = createLevel(document, xpath);
+            level.setDiamondQuota(readOptionalNumber(document, xpath, RULES + LevelFormat.DIAMOND_QUOTA));
+            level.setTimeLimit(readOptionalNumber(document, xpath, RULES + LevelFormat.TIME_LIMIT));
             readSprites((NodeList) xpath.evaluate(SPRITES, document, XPathConstants.NODESET), level);
             return level;
         } catch (SAXException | IllegalArgumentException e) {
@@ -58,6 +63,16 @@ final class LevelReader {
                 Integer.parseInt(xpath.evaluate(SIZE + LevelFormat.HEIGHT, document).strip()),
                 name.isBlank() ? Level.DEFAULT_NAME : name,
                 LevelDates.parse(created).orElse(null));
+    }
+
+    /**
+     * @return Number, empty if the file does not contain the element
+     * @throws NumberFormatException if the element does not contain a whole number
+     */
+    private static OptionalInt readOptionalNumber(Document document, XPath xpath, String path)
+            throws XPathExpressionException {
+        Node node = (Node) xpath.evaluate(path, document, XPathConstants.NODE);
+        return node == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(node.getTextContent().strip()));
     }
 
     private static void readSprites(NodeList sprites, Level level) throws LevelLoadException {

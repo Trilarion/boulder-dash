@@ -23,6 +23,9 @@ public final class HelpView extends Stage {
                 If you want to lock the placement of the things, hit shift once (to unlock, re-hit shift)
                 Then, you can save & load your creation on game.
                 You have to place at least 3 diamonds and 1 rockford!
+                Diamonds needed : how many diamonds open the exit. Leave it empty to require all of them.
+                Time limit : seconds until the game is lost. Leave it empty for no limit.
+                Press Enter or click on the level to go back to the cursor.
                 Have fun""");
         help.setPadding(new Insets(ViewSupport.SPACING));
 

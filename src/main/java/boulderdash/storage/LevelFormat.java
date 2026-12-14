@@ -14,6 +14,9 @@ final class LevelFormat {
     static final String SIZE = "size";
     static final String WIDTH = "width";
     static final String HEIGHT = "height";
+    static final String RULES = "rules";
+    static final String DIAMOND_QUOTA = "diamonds";
+    static final String TIME_LIMIT = "time";
     static final String GRID = "grid";
     static final String STATE = "state";
     static final String INITIAL_STATE = "initial";

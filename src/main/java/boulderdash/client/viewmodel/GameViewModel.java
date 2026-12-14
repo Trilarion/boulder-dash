@@ -15,9 +15,13 @@ import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.beans.property.ReadOnlyLongProperty;
 import javafx.beans.property.ReadOnlyLongWrapper;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.random.RandomGenerator;
 
 /**
@@ -34,6 +38,8 @@ public final class GameViewModel {
 
     private final ReadOnlyIntegerWrapper score = new ReadOnlyIntegerWrapper();
     private final ReadOnlyIntegerWrapper remainingDiamonds = new ReadOnlyIntegerWrapper();
+    // null without a time limit
+    private final ReadOnlyObjectWrapper<Integer> remainingSeconds = new ReadOnlyObjectWrapper<>();
     private final ReadOnlyLongWrapper revision = new ReadOnlyLongWrapper();
 
     /**
@@ -63,15 +69,16 @@ public final class GameViewModel {
         switch (event) {
             case DIAMOND_COLLECTED -> audio.play(Sound.COIN);
             case WALL_BUMPED -> audio.play(Sound.TOUCH);
-            case ROCKFORD_HIT -> audio.play(Sound.DIE);
-            case WON -> navigator.showResult(true);
-            case LOST -> navigator.showResult(false);
+            case ROCKFORD_HIT, TIME_UP -> audio.play(Sound.DIE);
+            case WON, LOST -> navigator.showResult(Objects.requireNonNull(game.getResult()));
         }
     }
 
     private void update() {
         score.set(game.getScore());
         remainingDiamonds.set(game.getRemainingDiamonds());
+        OptionalInt seconds = game.getRemainingSeconds();
+        remainingSeconds.set(seconds.isPresent() ? Integer.valueOf(seconds.getAsInt()) : null);
         revision.set(revision.get() + 1);
     }
 
@@ -92,6 +99,13 @@ public final class GameViewModel {
 
     public @NotNull ReadOnlyIntegerProperty remainingDiamondsProperty() {
         return remainingDiamonds.getReadOnlyProperty();
+    }
+
+    /**
+     * @return Seconds until the game is lost, null if the level has no time limit
+     */
+    public @NotNull ReadOnlyObjectProperty<Integer> remainingSecondsProperty() {
+        return remainingSeconds.getReadOnlyProperty();
     }
 
     /**

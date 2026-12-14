@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * The grid of a level with its elements. A steel wall surrounds it, and every cell contains an element.
@@ -23,6 +24,8 @@ public final class Level {
     private final int height;
     private final String name;
     private final @Nullable Instant created;
+    private OptionalInt diamondQuota = OptionalInt.empty();
+    private OptionalInt timeLimit = OptionalInt.empty();
 
     /**
      * Creates a level full of dirt
@@ -81,6 +84,41 @@ public final class Level {
      */
     public @NotNull Optional<Instant> getCreated() {
         return Optional.ofNullable(created);
+    }
+
+    /**
+     * @return Number of diamonds to collect until the exit appears, empty if it is the number the level starts with
+     */
+    public @NotNull OptionalInt getDiamondQuota() {
+        return diamondQuota;
+    }
+
+    /**
+     * @param diamondQuota At least 1, or empty, see {@link #getDiamondQuota()}
+     */
+    public void setDiamondQuota(@NotNull OptionalInt diamondQuota) {
+        this.diamondQuota = requirePositive(diamondQuota, "diamond quota");
+    }
+
+    /**
+     * @return Playing time after which the game is lost (seconds), empty if there is no limit
+     */
+    public @NotNull OptionalInt getTimeLimit() {
+        return timeLimit;
+    }
+
+    /**
+     * @param timeLimit At least 1, or empty, see {@link #getTimeLimit()}
+     */
+    public void setTimeLimit(@NotNull OptionalInt timeLimit) {
+        this.timeLimit = requirePositive(timeLimit, "time limit");
+    }
+
+    private static OptionalInt requirePositive(OptionalInt value, String name) {
+        if (value.isPresent() && value.getAsInt() < 1) {
+            throw new IllegalArgumentException("Invalid " + name + " > " + value.getAsInt());
+        }
+        return value;
     }
 
     /**

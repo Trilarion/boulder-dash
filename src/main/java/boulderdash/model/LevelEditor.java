@@ -92,7 +92,7 @@ public final class LevelEditor {
     /**
      * Checks whether the level has everything that is needed to save it
      *
-     * @throws InvalidLevelException if something is missing
+     * @throws InvalidLevelException if something is missing, or more diamonds are needed than there are
      */
     public void validate() throws InvalidLevelException {
         if (level.count(ElementType.DIAMOND) < MIN_DIAMONDS) {
@@ -101,5 +101,28 @@ public final class LevelEditor {
         if (level.findRockford().isEmpty()) {
             throw new InvalidLevelException("Add Rockford on the map!");
         }
+        int available = countAvailableDiamonds();
+        if (level.getDiamondQuota().orElse(0) > available) {
+            throw new InvalidLevelException("The level has only " + available + " diamonds to collect!");
+        }
+    }
+
+    /**
+     * @return Number of diamonds in the level, with those a magic wall can make
+     */
+    private int countAvailableDiamonds() {
+        int diamonds = level.count(ElementType.DIAMOND);
+        if (level.count(ElementType.MAGIC_WALL) == 0) {
+            return diamonds;
+        }
+        for (int x = 0; x < level.getWidth(); x++) {
+            for (int y = 0; y < level.getHeight(); y++) {
+                Element element = level.get(x, y);
+                if (element.getType() == ElementType.BOULDER && element.isConvertible()) {
+                    diamonds++;
+                }
+            }
+        }
+        return diamonds;
     }
 }

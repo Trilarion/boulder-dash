@@ -11,6 +11,7 @@ import boulderdash.client.view.ResultView;
 import boulderdash.client.viewmodel.EditorViewModel;
 import boulderdash.client.viewmodel.GameViewModel;
 import boulderdash.client.viewmodel.MenuViewModel;
+import boulderdash.model.GameResult;
 import boulderdash.model.InvalidLevelException;
 import boulderdash.storage.LevelLoadException;
 import boulderdash.storage.LevelStore;
@@ -60,8 +61,8 @@ final class WindowNavigator implements Navigator {
     }
 
     @Override
-    public void showResult(boolean won) {
-        new ResultView(won).show();
+    public void showResult(@NotNull GameResult result) {
+        new ResultView(result).show();
     }
 
     @Override

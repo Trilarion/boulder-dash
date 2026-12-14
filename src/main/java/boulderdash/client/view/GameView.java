@@ -60,11 +60,17 @@ public final class GameView extends Stage {
     private StackPane createInformationPanel() {
         Label text = new Label();
         text.textProperty().bind(Bindings.concat("Score : ", viewModel.scoreProperty(),
-                "\nRemaining diamonds : ", viewModel.remainingDiamondsProperty()));
+                "\nRemaining diamonds : ", viewModel.remainingDiamondsProperty(),
+                Bindings.createStringBinding(this::describeRemainingTime, viewModel.remainingSecondsProperty())));
         StackPane panel = new StackPane(text);
         panel.setBackground(Background.fill(Color.WHITE));
         panel.setPadding(new Insets(ViewSupport.SPACING));
         return panel;
+    }
+
+    private String describeRemainingTime() {
+        Integer seconds = viewModel.remainingSecondsProperty().get();
+        return seconds == null ? "" : "\nTime : " + seconds;
     }
 
     private void keyPressed(KeyEvent e) {

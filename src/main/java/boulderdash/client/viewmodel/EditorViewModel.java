@@ -21,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.util.OptionalInt;
 
 /**
  * The level editor: opens, changes, saves and deletes levels.
@@ -37,6 +38,8 @@ public final class EditorViewModel {
 
     private final ObservableList<String> levels = FXCollections.observableArrayList();
     private final StringProperty selectedLevel = new SimpleStringProperty();
+    private final StringProperty diamondQuota = new SimpleStringProperty("");
+    private final StringProperty timeLimit = new SimpleStringProperty("");
     private final ReadOnlyLongWrapper revision = new ReadOnlyLongWrapper();
 
     /**
@@ -69,6 +72,20 @@ public final class EditorViewModel {
      */
     public @NotNull StringProperty selectedLevelProperty() {
         return selectedLevel;
+    }
+
+    /**
+     * @return Number of diamonds to collect as entered by the user, empty for all. Is checked when the level is saved.
+     */
+    public @NotNull StringProperty diamondQuotaProperty() {
+        return diamondQuota;
+    }
+
+    /**
+     * @return Time limit in seconds as entered by the user, empty for none. Is checked when the level is saved.
+     */
+    public @NotNull StringProperty timeLimitProperty() {
+        return timeLimit;
     }
 
     /**
@@ -125,6 +142,10 @@ public final class EditorViewModel {
      */
     public void save() {
         try {
+            OptionalInt quota = parse(diamondQuota.get(), "number of diamonds needed");
+            OptionalInt seconds = parse(timeLimit.get(), "time limit");
+            editor.getLevel().setDiamondQuota(quota);
+            editor.getLevel().setTimeLimit(seconds);
             editor.validate();
             String levelId = openedLevel != null ? openedLevel : store.nextFreeLevelId();
             store.save(levelId, editor.getLevel());
@@ -200,7 +221,28 @@ public final class EditorViewModel {
         editor.setPickedType(pickedType);
         openedLevel = levelId;
         selectedLevel.set(levelId);
+        diamondQuota.set(format(level.getDiamondQuota()));
+        timeLimit.set(format(level.getTimeLimit()));
         redraw();
+    }
+
+    private static String format(OptionalInt value) {
+        return value.isPresent() ? String.valueOf(value.getAsInt()) : "";
+    }
+
+    private static OptionalInt parse(String text, String name) throws InvalidLevelException {
+        if (text.isBlank()) {
+            return OptionalInt.empty();
+        }
+        try {
+            int value = Integer.parseInt(text.strip());
+            if (value >= 1) {
+                return OptionalInt.of(value);
+            }
+        } catch (NumberFormatException ignored) {
+            // reported below
+        }
+        throw new InvalidLevelException("The " + name + " has to be a whole number of at least 1, or empty!");
     }
 
     /**

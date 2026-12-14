@@ -2,15 +2,19 @@ package boulderdash.client.view;
 
 import boulderdash.client.viewmodel.EditorViewModel;
 import boulderdash.model.ElementType;
+import javafx.beans.property.StringProperty;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -22,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 public final class EditorView extends Stage {
     private static final int PICKER_PADDING = 20;
     private static final int PICKER_SPACING = 6;
+    private static final int NUMBER_COLUMNS = 5;
 
     private final EditorViewModel viewModel;
     private final LevelCanvas canvas = new LevelCanvas();
@@ -32,12 +37,14 @@ public final class EditorView extends Stage {
         ViewSupport.exitOnClose(this);
 
         canvas.setOnKeyPressed(this::keyPressed);
+        // takes the keyboard back from the text fields
+        canvas.setOnMousePressed(e -> canvas.requestFocus());
         viewModel.revisionProperty().addListener((property, previous, current) -> draw());
         draw();
 
-        VBox controls = new VBox(createElementPicker(), createActions());
+        VBox controls = new VBox(createElementPicker(), createRules(), createActions());
         controls.setAlignment(Pos.CENTER);
-        // clicking a button takes the focus
+        // clicking a button takes the focus, and Enter in a text field returns it
         controls.addEventHandler(ActionEvent.ACTION, e -> canvas.requestFocus());
 
         BorderPane root = new BorderPane(canvas);
@@ -67,6 +74,22 @@ public final class EditorView extends Stage {
         button.setFocusTraversable(false);
         button.setOnAction(e -> viewModel.pick(type));
         return button;
+    }
+
+    private GridPane createRules() {
+        GridPane rules = new GridPane(ViewSupport.SPACING, PICKER_SPACING);
+        rules.addRow(0, new Label("Diamonds needed"), createNumberField("all", viewModel.diamondQuotaProperty()));
+        rules.addRow(1, new Label("Time limit (s)"), createNumberField("none", viewModel.timeLimitProperty()));
+        rules.setPadding(new Insets(0, PICKER_PADDING, PICKER_PADDING, PICKER_PADDING));
+        return rules;
+    }
+
+    private static TextField createNumberField(String textIfEmpty, StringProperty value) {
+        TextField field = new TextField();
+        field.setPromptText(textIfEmpty);
+        field.setPrefColumnCount(NUMBER_COLUMNS);
+        field.textProperty().bindBidirectional(value);
+        return field;
     }
 
     private HBox createActions() {

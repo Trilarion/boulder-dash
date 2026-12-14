@@ -10,6 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -79,6 +80,56 @@ class EditorViewModelTest {
         editor.save();
 
         assertEquals(List.of("warning Add at least 3 diamonds!"), services.takeCalls());
+        assertEquals(5, store.listLevelIds().size());
+    }
+
+    @Test
+    void quotaAndTimeLimitAreSavedAndShownAgain() throws Exception {
+        makeValid();
+        editor.diamondQuotaProperty().set(" 2 ");
+        editor.timeLimitProperty().set("90");
+
+        editor.save();
+
+        assertEquals(List.of("info Level 06 saved"), services.takeCalls());
+        assertEquals(OptionalInt.of(2), store.load("06").getDiamondQuota());
+        assertEquals(OptionalInt.of(90), store.load("06").getTimeLimit());
+
+        editor.newLevel();
+        assertEquals("", editor.diamondQuotaProperty().get());
+        assertEquals("", editor.timeLimitProperty().get());
+
+        editor.selectedLevelProperty().set("06");
+        assertEquals("2", editor.diamondQuotaProperty().get());
+        assertEquals("90", editor.timeLimitProperty().get());
+
+        // emptying them removes them
+        editor.diamondQuotaProperty().set("");
+        editor.timeLimitProperty().set("");
+        editor.save();
+        assertTrue(store.load("06").getDiamondQuota().isEmpty());
+        assertTrue(store.load("06").getTimeLimit().isEmpty());
+    }
+
+    @Test
+    void invalidQuotaOrTimeLimitIsNotSaved() throws Exception {
+        makeValid();
+
+        editor.diamondQuotaProperty().set("4");
+        editor.save();
+        assertEquals(List.of("warning The level has only 3 diamonds to collect!"), services.takeCalls());
+
+        editor.diamondQuotaProperty().set("0");
+        editor.save();
+        assertEquals(List.of("warning The number of diamonds needed has to be a whole number of at least 1, or empty!"),
+                services.takeCalls());
+
+        editor.diamondQuotaProperty().set("");
+        editor.timeLimitProperty().set("soon");
+        editor.save();
+        assertEquals(List.of("warning The time limit has to be a whole number of at least 1, or empty!"),
+                services.takeCalls());
+        assertEquals("soon", editor.timeLimitProperty().get());
         assertEquals(5, store.listLevelIds().size());
     }
 

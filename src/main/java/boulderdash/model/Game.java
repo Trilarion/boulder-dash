@@ -3,14 +3,20 @@ package boulderdash.model;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 
 /**
- * A game on a level, with all the rules. It advances in ticks and knows nothing about real time. It is not thread
+ * A game on a level, with all the rules. It advances in ticks and does not measure real time. It is not thread
  * safe.
  */
 public final class Game {
+
+    /**
+     * Rate at which {@link #tick()} has to be called
+     */
+    public static final int TICKS_PER_SECOND = 40;
 
     /**
      * Ticks between two moves of Rockford
@@ -27,15 +33,12 @@ public final class Game {
      */
     static final int END_TICKS = 8;
 
-    private enum State {
-        RUNNING, WON, LOST
-    }
-
     private final Level level;
     private final RandomGenerator random;
     private final Consumer<GameEvent> listener;
 
-    private State state = State.RUNNING;
+    // null while the game is running
+    private @Nullable GameResult result;
     private boolean paused;
     private long ticks;
     private int endTicksLeft = END_TICKS;
@@ -64,7 +67,7 @@ public final class Game {
         this.level = level;
         this.random = random;
         this.listener = listener;
-        remainingDiamonds = level.count(ElementType.DIAMOND);
+        remainingDiamonds = level.getDiamondQuota().orElseGet(() -> level.count(ElementType.DIAMOND));
         rockford = level.findRockford().orElseThrow(() -> new InvalidLevelException("The level has no Rockford"));
     }
 
@@ -87,6 +90,15 @@ public final class Game {
     }
 
     /**
+     * @return Seconds until the game is lost, rounded up, empty if the level has no time limit
+     */
+    public @NotNull OptionalInt getRemainingSeconds() {
+        OptionalInt timeLimit = level.getTimeLimit();
+        return timeLimit.isEmpty() ? timeLimit
+                : OptionalInt.of((int) (timeLimit.getAsInt() - ticks / TICKS_PER_SECOND));
+    }
+
+    /**
      * @return Direction in which Rockford runs, null if he stands
      */
     public @Nullable Direction getRockfordDirection() {
@@ -104,7 +116,14 @@ public final class Game {
      * @return Whether the game is neither won nor lost, also while it is paused
      */
     public boolean isRunning() {
-        return state == State.RUNNING;
+        return result == null;
+    }
+
+    /**
+     * @return How the game ended, null while it is running
+     */
+    public @Nullable GameResult getResult() {
+        return result;
     }
 
     public boolean isPaused() {
@@ -153,7 +172,7 @@ public final class Game {
     public void tick() {
         if (!isRunning()) {
             if (endTicksLeft > 0 && --endTicksLeft == 0) {
-                listener.accept(state == State.WON ? GameEvent.WON : GameEvent.LOST);
+                listener.accept(result == GameResult.WON ? GameEvent.WON : GameEvent.LOST);
             }
             return;
         }
@@ -168,6 +187,16 @@ public final class Game {
         if (isRunning() && ticks % PHYSICS_TICKS == 0) {
             doRound();
         }
+        // last, so that a game won with the last tick stays won
+        if (isRunning() && isTimeUp()) {
+            result = GameResult.TIME_UP;
+            listener.accept(GameEvent.TIME_UP);
+        }
+    }
+
+    private boolean isTimeUp() {
+        OptionalInt remainingSeconds = getRemainingSeconds();
+        return remainingSeconds.isPresent() && remainingSeconds.getAsInt() <= 0;
     }
 
     /**
@@ -193,7 +222,7 @@ public final class Game {
                 openExit();
             }
         } else if (entered == ElementType.DOOR) {
-            state = State.WON;
+            result = GameResult.WON;
         }
     }
 
@@ -325,7 +354,7 @@ public final class Game {
                 }
             }
         }
-        state = State.LOST;
+        result = GameResult.ROCKFORD_HIT;
         listener.accept(GameEvent.ROCKFORD_HIT);
     }
 

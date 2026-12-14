@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 
@@ -345,6 +346,104 @@ class GameRulesTest {
 
         assertEquals(2, game.score());
         assertEquals(1, String.join("", game.picture()).chars().filter(c -> c == 88).count());
+    }
+
+    @Test
+    void exitAppearsOnceTheQuotaIsCollected() throws Exception {
+        Level level = GamePlayer.parse("R***", "....");
+        level.setDiamondQuota(OptionalInt.of(2));
+        GamePlayer game = GamePlayer.level(level);
+        assertEquals(2, game.remainingDiamonds());
+
+        game.press(Direction.RIGHT);
+        game.tick(MOVE);
+        assertEquals(1, game.remainingDiamonds());
+        assertEquals(0, level.count(ElementType.DOOR));
+
+        game.press(Direction.RIGHT);
+        game.tick(MOVE);
+        assertEquals(0, game.remainingDiamonds());
+        assertEquals(1, level.count(ElementType.DOOR));
+    }
+
+    // time limit
+
+    private static GamePlayer withTimeLimit(int seconds, String... rows) throws InvalidLevelException {
+        Level level = GamePlayer.parse(rows);
+        level.setTimeLimit(OptionalInt.of(seconds));
+        return GamePlayer.level(level);
+    }
+
+    @Test
+    void gameIsLostWhenTheTimeIsUp() throws Exception {
+        GamePlayer game = withTimeLimit(2, "R.*");
+        assertEquals(OptionalInt.of(2), game.remainingSeconds());
+
+        game.tick(1);
+        assertEquals(OptionalInt.of(2), game.remainingSeconds(), "rounded up");
+        game.tick(2 * Game.TICKS_PER_SECOND - 2);
+        assertEquals(OptionalInt.of(1), game.remainingSeconds());
+        assertTrue(game.isRunning());
+
+        game.tick(1);
+        assertEquals(OptionalInt.of(0), game.remainingSeconds());
+        assertFalse(game.isRunning());
+        assertEquals(List.of(GameEvent.TIME_UP), game.events());
+        assertEquals(GameResult.TIME_UP, game.ending());
+        assertPicture(game, "R.*");
+
+        game.tick(Game.END_TICKS);
+        assertEquals(false, game.result());
+        assertEquals(List.of(GameEvent.TIME_UP), game.events());
+    }
+
+    @Test
+    void timeStandsStillWhilePaused() throws Exception {
+        GamePlayer game = withTimeLimit(1, "R.*");
+
+        game.togglePause();
+        game.tick(3 * Game.TICKS_PER_SECOND);
+        assertTrue(game.isRunning());
+        assertEquals(OptionalInt.of(1), game.remainingSeconds());
+
+        game.togglePause();
+        game.tick(Game.TICKS_PER_SECOND);
+        assertFalse(game.isRunning());
+    }
+
+    @Test
+    void reachingTheExitWithTheLastTickWins() throws Exception {
+        GamePlayer game = withTimeLimit(1, "RX");
+        game.tick(Game.TICKS_PER_SECOND - 1);
+        game.press(Direction.RIGHT);
+
+        game.tick(1 + Game.END_TICKS);
+
+        assertEquals(true, game.result());
+        assertTrue(game.events().isEmpty());
+    }
+
+    @Test
+    void beingHitWithTheLastTickCountsAsHit() throws Exception {
+        // the boulder falls three cells and hits in the fourth round
+        GamePlayer game = withTimeLimit(1, "o", " ", " ", " ", "R");
+
+        game.tick(Game.TICKS_PER_SECOND - 1);
+        assertTrue(game.isRunning());
+        game.tick(1);
+
+        assertEquals(GameResult.ROCKFORD_HIT, game.ending());
+        assertEquals(List.of(GameEvent.ROCKFORD_HIT), game.events());
+    }
+
+    @Test
+    void withoutATimeLimitTheGameGoesOn() throws Exception {
+        GamePlayer game = GamePlayer.level("R.*");
+
+        game.tick(1000 * Game.TICKS_PER_SECOND);
+
+        assertTrue(game.isRunning());
+        assertTrue(game.remainingSeconds().isEmpty());
     }
 
     // pause

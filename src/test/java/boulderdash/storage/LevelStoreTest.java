@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -98,6 +99,8 @@ class LevelStoreTest {
         assertTrue(level.findRockford().isPresent());
         assertEquals(Level.DEFAULT_NAME, level.getName());
         assertTrue(level.getCreated().isEmpty());
+        assertTrue(level.getDiamondQuota().isEmpty());
+        assertTrue(level.getTimeLimit().isEmpty());
     }
 
     @Test
@@ -154,6 +157,15 @@ class LevelStoreTest {
         assertThrows(LevelLoadException.class, () -> store.load("70"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"<diamonds>0</diamonds>", "<diamonds>many</diamonds>", "<diamonds/>",
+            "<time>-1</time>", "<time>1.5</time>"})
+    void invalidRulesAreReported(String rules) throws Exception {
+        write("70", size(1, 1) + "<rules>" + rules + "</rules>");
+
+        assertThrows(LevelLoadException.class, () -> store.load("70"));
+    }
+
     @Test
     void elementOutsideTheLevelIsReported() throws Exception {
         write("71", size(2, 1) + grid(5, 0, "name=\"dirt\""));
@@ -203,6 +215,23 @@ class LevelStoreTest {
 
         assertEquals("Dated Test Level", store.load("09").getName());
         assertEquals(Optional.of(Instant.parse("2024-03-01T12:00:00Z")), store.load("09").getCreated());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2, 90", "2,", ", 90", ","})
+    void savingKeepsTheRules(Integer quota, Integer seconds) throws Exception {
+        OptionalInt expectedQuota = quota == null ? OptionalInt.empty() : OptionalInt.of(quota);
+        OptionalInt expectedLimit = seconds == null ? OptionalInt.empty() : OptionalInt.of(seconds);
+        Level level = new Level(2, 2);
+        level.setDiamondQuota(expectedQuota);
+        level.setTimeLimit(expectedLimit);
+
+        store.save("09", level);
+
+        assertEquals(expectedQuota, store.load("09").getDiamondQuota());
+        assertEquals(expectedLimit, store.load("09").getTimeLimit());
+        assertEquals(quota != null || seconds != null,
+                Files.readString(store.getUserLevelPath("09")).contains("<rules>"));
     }
 
     @Test
