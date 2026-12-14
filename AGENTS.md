@@ -1,7 +1,7 @@
 # Agent instructions
 
 Boulder Dash game in Java, using JavaFX. The rules, mechanics and architecture are described in
-[docs/overview.md](docs/overview.md).
+[docs/design/overview.md](docs/design/overview.md).
 
 ## Requirements
 
@@ -33,4 +33,4 @@ directory.
 ## Documentation
 
 - Markdown documentation does not contain tables. Use lists instead.
-- Keep `docs/overview.md` up to date when rules, mechanics or architecture change.
+- Keep `docs/design/overview.md` up to date when rules, mechanics or architecture change.

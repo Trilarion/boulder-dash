@@ -12,7 +12,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The rules as described in docs/overview.md. See {@link GamePlayer} for the symbols in the levels.
+ * The rules as described in docs/design/overview.md. See {@link GamePlayer} for the symbols in the levels.
  */
 class GameRulesTest {
 

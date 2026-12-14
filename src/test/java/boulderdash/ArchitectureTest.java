@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Checks which packages a package uses, see the architecture in docs/overview.md.
+ * Checks which packages a package uses, see the architecture in docs/design/overview.md.
  */
 class ArchitectureTest {
 
