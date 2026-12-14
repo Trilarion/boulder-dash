@@ -1,34 +1,64 @@
 package boulderdash.client.view;
 
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.web.WebEngine;
+import javafx.scene.web.WebView;
 import javafx.stage.Stage;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 /**
- * The help of the level editor.
+ * The window that shows the user manual.
  */
 public final class HelpView extends Stage {
+    private static final int WIDTH_PIXELS = 700;
+    private static final int HEIGHT_PIXELS = 550;
 
-    public HelpView() {
+    private final WebEngine engine;
+
+    /**
+     * @param contentsPath Path of the first page of the manual in the resources
+     */
+    public HelpView(@NotNull String contentsPath) {
         ViewSupport.initialize(this, "Help");
-        ViewSupport.placeTopLeft(this);
+        setResizable(true);
 
-        // layouts the view
-        Label help = new Label("""
-                To use the editor, you should :
-                - Select an item on the list,
-                - Move the RED cursor with the arrows
-                - To place the selected item on the field, use the space bar.
-                If you want to lock the placement of the things, hit shift once (to unlock, re-hit shift)
-                Then, you can save & load your creation on game.
-                You have to place at least 3 diamonds and 1 rockford!
-                Diamonds needed : how many diamonds open the exit. Leave it empty to require all of them.
-                Time limit : seconds until the game is lost. Leave it empty for no limit.
-                Press Enter or click on the level to go back to the cursor.
-                Have fun""");
-        help.setPadding(new Insets(ViewSupport.SPACING));
+        WebView page = new WebView();
+        page.setContextMenuEnabled(false);
+        engine = page.getEngine();
+        engine.setJavaScriptEnabled(false);
 
-        setScene(new Scene(help));
+        Button back = ViewSupport.createButton("Back", () -> engine.getHistory().go(-1));
+        back.disableProperty().bind(Bindings.lessThan(engine.getHistory().currentIndexProperty(), 1));
+        HBox actions = new HBox(ViewSupport.SPACING,
+                ViewSupport.createButton("Contents", () -> load(contentsPath)),
+                back);
+        actions.setPadding(new Insets(ViewSupport.SPACING));
+
+        BorderPane root = new BorderPane(page);
+        root.setTop(actions);
+        setScene(new Scene(root, WIDTH_PIXELS, HEIGHT_PIXELS));
+    }
+
+    /**
+     * Shows a page, and brings the window to the front if it is already open
+     *
+     * @param path Path of the page in the resources
+     */
+    public void open(@NotNull String path) {
+        load(path);
+        show();
+        setIconified(false);
+        toFront();
+    }
+
+    private void load(String path) {
+        engine.load(Objects.requireNonNull(HelpView.class.getResource(path), "Page not found > " + path).toExternalForm());
     }
 }

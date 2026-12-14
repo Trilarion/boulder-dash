@@ -34,3 +34,7 @@ directory.
 
 - Markdown documentation does not contain tables. Use lists instead.
 - Keep `docs/design/overview.md` up to date when rules, mechanics or architecture change.
+- Keep the user manual in `docs/manual` up to date when rules, controls or windows change. It is written for players.
+- After a change of the manual, run `python docs/manual/build.py` and commit the result in
+  `src/main/resources/manual` too. Do not edit the result by hand. This needs Python with `sphinx` and `myst-parser`;
+  the Gradle build does not.

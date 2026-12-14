@@ -29,6 +29,7 @@ public final class MenuView extends Stage {
                 levelSelector,
                 ViewSupport.createButton("Game", viewModel::startGame),
                 ViewSupport.createButton("Editor", viewModel::openEditor),
+                ViewSupport.createButton("Help", viewModel::showHelp),
                 ViewSupport.createButton("Quit", viewModel::quit));
         actions.setAlignment(Pos.CENTER);
         actions.setPadding(new Insets(ViewSupport.SPACING));

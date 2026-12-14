@@ -2,6 +2,7 @@ package boulderdash.client.viewmodel;
 
 import boulderdash.client.service.AudioService;
 import boulderdash.client.service.DialogService;
+import boulderdash.client.service.HelpPage;
 import boulderdash.client.service.Navigator;
 import boulderdash.model.InvalidLevelException;
 import boulderdash.storage.LevelLoadException;
@@ -69,6 +70,10 @@ public final class MenuViewModel {
 
     public void openEditor() {
         navigator.showEditor();
+    }
+
+    public void showHelp() {
+        navigator.showHelp(HelpPage.CONTENTS);
     }
 
     public void quit() {

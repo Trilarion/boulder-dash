@@ -110,6 +110,28 @@ class GameViewModelTest {
     }
 
     @Test
+    void helpPausesTheGameUntilThePlayerContinues() throws Exception {
+        GameViewModel game = start(ElementType.ROCKFORD, ElementType.DIRT);
+        services.takeCalls();
+        game.run(Direction.RIGHT);
+
+        game.showHelp();
+        tick(game);
+        assertEquals(List.of("help PLAYING"), services.takeCalls());
+        assertEquals(0, game.getTicks());
+        assertNull(game.getRockfordDirection());
+
+        // opening it again does not continue the game
+        game.showHelp();
+        tick(game);
+        assertEquals(0, game.getTicks());
+
+        game.togglePause();
+        tick(game);
+        assertEquals(MANY_TICKS, game.getTicks());
+    }
+
+    @Test
     void restartBeginsAgain() throws Exception {
         GameViewModel game = start(ElementType.ROCKFORD, ElementType.DIAMOND);
         game.run(Direction.RIGHT);

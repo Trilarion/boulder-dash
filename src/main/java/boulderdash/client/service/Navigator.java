@@ -27,9 +27,11 @@ public interface Navigator {
     void showEditor();
 
     /**
-     * Opens the help of the editor in an additional window
+     * Opens the user manual in an additional window. If it is already open, only the page changes.
+     *
+     * @param page Page to show
      */
-    void showHelp();
+    void showHelp(@NotNull HelpPage page);
 
     /**
      * Opens the result of a game in an additional window

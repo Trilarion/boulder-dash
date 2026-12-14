@@ -2,6 +2,7 @@ package boulderdash.client.viewmodel;
 
 import boulderdash.client.service.AudioService;
 import boulderdash.client.service.DialogService;
+import boulderdash.client.service.HelpPage;
 import boulderdash.client.service.Navigator;
 import boulderdash.client.service.Sound;
 import boulderdash.model.Direction;
@@ -167,6 +168,16 @@ public final class GameViewModel {
             return;
         }
         audio.play(Sound.NEW);
+    }
+
+    /**
+     * Pauses the game and opens the help. The player continues the game with {@link #togglePause()}.
+     */
+    public void showHelp() {
+        game.setPaused(true);
+        // the help window takes the keyboard, so the release of a pressed key would not be noticed
+        game.stand();
+        navigator.showHelp(HelpPage.PLAYING);
     }
 
     /**

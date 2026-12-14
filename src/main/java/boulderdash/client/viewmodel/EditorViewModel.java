@@ -2,6 +2,7 @@ package boulderdash.client.viewmodel;
 
 import boulderdash.client.service.AudioService;
 import boulderdash.client.service.DialogService;
+import boulderdash.client.service.HelpPage;
 import boulderdash.client.service.Navigator;
 import boulderdash.model.Direction;
 import boulderdash.model.ElementType;
@@ -191,7 +192,7 @@ public final class EditorViewModel {
     }
 
     public void showHelp() {
-        navigator.showHelp();
+        navigator.showHelp(HelpPage.EDITOR);
     }
 
     /**

@@ -1,0 +1,41 @@
+/* Added to the alabaster theme, which loads a file of this name by itself. */
+
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    background-color: white;
+}
+
+div.body h1, div.body h2, div.body h3 {
+    font-family: inherit;
+}
+
+div.document {
+    margin: 0;
+}
+
+div.body {
+    padding: 0 24px;
+}
+
+/* Elements of the game, shown at twice their size of 16 x 16 pixels. Some pictures contain several frames. */
+.sprite {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: 8px 18px 8px 8px;
+    vertical-align: middle;
+    background-repeat: no-repeat;
+    transform: scale(2);
+    image-rendering: pixelated;
+}
+
+.rockford { background-image: url(rockford.gif); background-position: -7px -7px; }
+.dirt { background-image: url(dirt.gif); }
+.diamond { background-image: url(diamond.gif); }
+.door { background-image: url(door.gif); }
+.boulder { background-image: url(boulder.gif); }
+.brickwall { background-image: url(brickwall.gif); }
+.magicwall { background-image: url(magicwall.gif); }
+.expandingwall { background-image: url(expandingwall.gif); }
+.steelwall { background-image: url(steelwall.gif); }

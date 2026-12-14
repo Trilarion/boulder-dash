@@ -69,6 +69,15 @@ class MenuViewModelTest {
     }
 
     @Test
+    void helpStartsWithTheContents() {
+        services.takeCalls();
+
+        menu.showHelp();
+
+        assertEquals(List.of("help CONTENTS"), services.takeCalls());
+    }
+
+    @Test
     void reportsAGameThatCannotBeStarted() {
         services.takeCalls();
         services.gameProblem = new LevelLoadException("broken");

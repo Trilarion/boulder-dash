@@ -2,6 +2,7 @@ package boulderdash.app;
 
 import boulderdash.client.service.AudioService;
 import boulderdash.client.service.DialogService;
+import boulderdash.client.service.HelpPage;
 import boulderdash.client.service.Navigator;
 import boulderdash.client.view.EditorView;
 import boulderdash.client.view.GameView;
@@ -30,6 +31,8 @@ final class WindowNavigator implements Navigator {
     private final MenuViewModel menuViewModel;
     private final MenuView menuView;
     private @Nullable Stage mainWindow;
+    // null until the help is opened, as creating it takes a moment
+    private @Nullable HelpView helpView;
 
     WindowNavigator(@NotNull LevelStore store, @NotNull AudioService audio, @NotNull DialogService dialogs) {
         this.store = store;
@@ -56,8 +59,11 @@ final class WindowNavigator implements Navigator {
     }
 
     @Override
-    public void showHelp() {
-        new HelpView().show();
+    public void showHelp(@NotNull HelpPage page) {
+        if (helpView == null) {
+            helpView = new HelpView(HelpPage.CONTENTS.path());
+        }
+        helpView.open(page.path());
     }
 
     @Override

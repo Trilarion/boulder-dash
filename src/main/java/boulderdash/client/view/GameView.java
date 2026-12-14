@@ -38,6 +38,7 @@ public final class GameView extends Stage {
         HBox actions = new HBox(ViewSupport.SPACING,
                 ViewSupport.createButton("Restart", viewModel::restart),
                 ViewSupport.createButton("Pause", viewModel::togglePause),
+                ViewSupport.createButton("Help", viewModel::showHelp),
                 ViewSupport.createButton("Menu", viewModel::showMenu));
         actions.setAlignment(Pos.CENTER);
         actions.setPadding(new Insets(ViewSupport.SPACING));

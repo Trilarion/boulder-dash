@@ -144,6 +144,13 @@ class EditorViewModelTest {
     }
 
     @Test
+    void helpIsAboutTheEditor() {
+        editor.showHelp();
+
+        assertEquals(List.of("help EDITOR"), services.takeCalls());
+    }
+
+    @Test
     void selectingALevelOpensIt() {
         editor.selectedLevelProperty().set("02");
 

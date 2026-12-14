@@ -21,6 +21,7 @@ You steer Rockford through a cave. Collect the diamonds, then leave through the 
 - **Arrow keys:** move Rockford, or push a boulder sideways.
 - **Pause:** pause or resume.
 - **Restart:** load the level again.
+- **Help:** pause and open the user manual.
 - **Menu:** return to the menu.
 
 ## Mechanics
@@ -133,6 +134,14 @@ Size and indices do not include the steel border. Valid sprite names are `black`
 `brickwall`, `diamond`, `dirt`, `expandingwall`, `magicwall`, `rockford` and `steelwall`. A file cannot
 contain an exit door.
 
+## User manual
+
+The user manual is written in Markdown in `docs/manual`. `docs/manual/build.py` converts it to HTML with Sphinx and puts
+the result into `src/main/resources/manual`. The result is committed, so that the game can be built without Python.
+
+The help window shows it, without scripts. The menu opens the contents, a game the page about playing and the editor the
+page about the editor (`HelpPage`). There is only one help window. Opening it during a game pauses the game.
+
 ## Architecture
 
 The game is a Java 21 JavaFX application, built with Gradle. It follows the model-view-viewmodel pattern.
@@ -164,7 +173,7 @@ The code is in `src/main/java/boulderdash`.
 the `WindowNavigator`, which opens the menu.
 
 `WindowNavigator` implements `Navigator`. It creates the windows with their view models, and replaces the menu, a
-game and the editor by each other. The menu exists only once, the others are created every time.
+game and the editor by each other. The menu and the help window exist only once, the others are created every time.
 
 A view calls methods of its view model when the user does something, and observes its properties. The grid is not
 observed cell by cell: the view model increases a revision number when something has changed, and the view then draws

@@ -2,6 +2,7 @@ package boulderdash.client.viewmodel;
 
 import boulderdash.client.service.AudioService;
 import boulderdash.client.service.DialogService;
+import boulderdash.client.service.HelpPage;
 import boulderdash.client.service.Navigator;
 import boulderdash.client.service.Sound;
 import boulderdash.model.GameResult;
@@ -75,8 +76,8 @@ final class FakeServices implements AudioService, DialogService, Navigator {
     }
 
     @Override
-    public void showHelp() {
-        calls.add("help");
+    public void showHelp(HelpPage page) {
+        calls.add("help " + page);
     }
 
     @Override
