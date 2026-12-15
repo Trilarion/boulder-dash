@@ -25,6 +25,9 @@ Boulder Dash game in Java, using JavaFX. The rules, mechanics and architecture a
 - Run the tests only: `./gradlew test`
 - Run one test class: `./gradlew test --tests '*LevelStoreTest'`
 - The report is in `build/reports/tests/test/index.html`.
+- Measure the test coverage: `./gradlew jacocoTestReport`. It runs the tests first. The report is in
+  `build/reports/jacoco/test/html/index.html`, the numbers per class are in
+  `build/reports/jacoco/test/jacocoTestReport.csv`.
 
 Tests use JUnit 6, are in `src/test/java` and run without a started JavaFX application, so they cannot create
 windows. They must not play sound, and they must not write to the real level folder: use a temporary

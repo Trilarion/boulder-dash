@@ -110,6 +110,36 @@ class GameViewModelTest {
     }
 
     @Test
+    void pauseIsShownUntilTheGameContinues() throws Exception {
+        GameViewModel game = start(ElementType.ROCKFORD);
+        assertFalse(game.pausedProperty().get());
+
+        game.togglePause();
+        assertTrue(game.pausedProperty().get());
+        game.togglePause();
+        assertFalse(game.pausedProperty().get());
+
+        game.showHelp();
+        assertTrue(game.pausedProperty().get());
+        game.restart();
+        assertFalse(game.pausedProperty().get());
+    }
+
+    @Test
+    void gameThatHasEndedIsNotShownAsPaused() throws Exception {
+        GameViewModel game = start(ElementType.ROCKFORD, ElementType.DIAMOND);
+        game.run(Direction.RIGHT);
+        tick(game);
+        // the exit can only be on the other cell
+        game.run(Direction.LEFT);
+        tick(game);
+
+        game.togglePause();
+
+        assertFalse(game.pausedProperty().get());
+    }
+
+    @Test
     void helpPausesTheGameUntilThePlayerContinues() throws Exception {
         GameViewModel game = start(ElementType.ROCKFORD, ElementType.DIRT);
         services.takeCalls();
@@ -208,5 +238,15 @@ class GameViewModelTest {
         assertThrows(LevelLoadException.class, () -> new GameViewModel(store, "77", services, services, services));
         assertThrows(InvalidLevelException.class, () -> start(ElementType.DIAMOND));
         assertTrue(services.takeCalls().isEmpty(), "the music of the menu goes on");
+    }
+
+    @Test
+    void menuCanBeOpened() throws Exception {
+        GameViewModel game = start(ElementType.ROCKFORD);
+        services.takeCalls();
+
+        game.showMenu();
+
+        assertEquals(List.of("menu"), services.takeCalls());
     }
 }

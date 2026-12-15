@@ -17,5 +17,5 @@ manager of your system.
 
 ## Rockford does not move
 
-- Press **Pause** if the game is paused, for example because you opened the help.
+- Press **Pause** if **Paused** is shown on the cave, for example because you opened the help.
 - Click on the game window if another window is in front.

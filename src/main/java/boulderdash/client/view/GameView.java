@@ -21,6 +21,9 @@ import org.jetbrains.annotations.NotNull;
  * The window of a game. The game runs as long as it is open.
  */
 public final class GameView extends Stage {
+    private static final String PAUSED_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white;"
+            + " -fx-font-size: 24px; -fx-font-weight: bold; -fx-padding: 8px 24px;";
+
     private final GameViewModel viewModel;
     private final LevelCanvas canvas = new LevelCanvas();
 
@@ -47,7 +50,7 @@ public final class GameView extends Stage {
         // clicking a button takes the focus
         actions.addEventHandler(ActionEvent.ACTION, e -> canvas.requestFocus());
 
-        BorderPane root = new BorderPane(canvas);
+        BorderPane root = new BorderPane(new StackPane(canvas, createPausedLabel()));
         root.setTop(createInformationPanel());
         root.setBottom(actions);
         setScene(new Scene(root));
@@ -67,6 +70,17 @@ public final class GameView extends Stage {
         panel.setBackground(Background.fill(Color.WHITE));
         panel.setPadding(new Insets(ViewSupport.SPACING));
         return panel;
+    }
+
+    /**
+     * Lies on top of the level, so that the window keeps its size
+     */
+    private Label createPausedLabel() {
+        Label label = new Label("Paused");
+        label.setStyle(PAUSED_STYLE);
+        label.setMouseTransparent(true);
+        label.visibleProperty().bind(viewModel.pausedProperty());
+        return label;
     }
 
     private String describeRemainingTime() {

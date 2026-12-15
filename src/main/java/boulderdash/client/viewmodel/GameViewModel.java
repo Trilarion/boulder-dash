@@ -12,6 +12,8 @@ import boulderdash.model.InvalidLevelException;
 import boulderdash.model.Level;
 import boulderdash.storage.LevelLoadException;
 import boulderdash.storage.LevelStore;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.beans.property.ReadOnlyLongProperty;
@@ -41,6 +43,7 @@ public final class GameViewModel {
     private final ReadOnlyIntegerWrapper remainingDiamonds = new ReadOnlyIntegerWrapper();
     // null without a time limit
     private final ReadOnlyObjectWrapper<Integer> remainingSeconds = new ReadOnlyObjectWrapper<>();
+    private final ReadOnlyBooleanWrapper paused = new ReadOnlyBooleanWrapper();
     private final ReadOnlyLongWrapper revision = new ReadOnlyLongWrapper();
 
     /**
@@ -79,8 +82,14 @@ public final class GameViewModel {
         score.set(game.getScore());
         remainingDiamonds.set(game.getRemainingDiamonds());
         OptionalInt seconds = game.getRemainingSeconds();
-        remainingSeconds.set(seconds.isPresent() ? Integer.valueOf(seconds.getAsInt()) : null);
+        remainingSeconds.set(seconds.isPresent() ? seconds.getAsInt() : null);
+        updatePaused();
         revision.set(revision.get() + 1);
+    }
+
+    private void updatePaused() {
+        // a game that has ended cannot be paused
+        paused.set(game.isPaused() && game.isRunning());
     }
 
     /**
@@ -107,6 +116,13 @@ public final class GameViewModel {
      */
     public @NotNull ReadOnlyObjectProperty<Integer> remainingSecondsProperty() {
         return remainingSeconds.getReadOnlyProperty();
+    }
+
+    /**
+     * @return Whether the game is paused
+     */
+    public @NotNull ReadOnlyBooleanProperty pausedProperty() {
+        return paused.getReadOnlyProperty();
     }
 
     /**
@@ -155,6 +171,7 @@ public final class GameViewModel {
      */
     public void togglePause() {
         game.setPaused(!game.isPaused());
+        updatePaused();
     }
 
     /**
@@ -175,6 +192,7 @@ public final class GameViewModel {
      */
     public void showHelp() {
         game.setPaused(true);
+        updatePaused();
         // the help window takes the keyboard, so the release of a pressed key would not be noticed
         game.stand();
         navigator.showHelp(HelpPage.PLAYING);

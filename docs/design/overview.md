@@ -19,7 +19,7 @@ You steer Rockford through a cave. Collect the diamonds, then leave through the 
 ### Controls
 
 - **Arrow keys:** move Rockford, or push a boulder sideways.
-- **Pause:** pause or resume.
+- **Pause:** pause or resume. "Paused" is shown on the level meanwhile.
 - **Restart:** load the level again.
 - **Help:** pause and open the user manual.
 - **Menu:** return to the menu.
@@ -182,8 +182,8 @@ the whole level.
 ### Game loop and threads
 
 A game runs entirely on the JavaFX thread. `GameTimer` uses an `AnimationTimer` and ticks every 25 ms while the game
-window is open. If it is late, it makes up for at most two ticks and drops the others, so that the game does not jump
-ahead. In each tick, `Game` does these, in this order:
+window is open. `TickSchedule` decides when ticks are due, without using JavaFX. If it is late, it makes up for at most
+two ticks and drops the others, so that the game does not jump ahead. In each tick, `Game` does these, in this order:
 
 - Every 4th tick (100 ms): the latest move of Rockford. It is dropped if something has moved into the way since the
   key was pressed.

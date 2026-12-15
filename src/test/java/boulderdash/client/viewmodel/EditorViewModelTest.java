@@ -2,17 +2,20 @@ package boulderdash.client.viewmodel;
 
 import boulderdash.model.Direction;
 import boulderdash.model.ElementType;
+import boulderdash.model.Position;
 import boulderdash.storage.LevelStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class EditorViewModelTest {
 
@@ -221,5 +224,63 @@ class EditorViewModelTest {
         assertEquals(List.of("info Level 02 saved"), services.takeCalls());
         assertEquals("02", editor.selectedLevelProperty().get());
         assertEquals("broken", Files.readString(userDir.resolve("level08.xml")));
+    }
+
+    @Test
+    void cursorMovesAndMarksWhereToPlace() {
+        Position start = editor.getCursor();
+
+        editor.moveCursor(Direction.RIGHT);
+
+        Position cursor = editor.getCursor();
+        assertEquals(new Position(start.x() + 1, start.y()), cursor);
+        editor.pick(ElementType.DIAMOND);
+        editor.place();
+        assertEquals(ElementType.DIAMOND, editor.getLevel().get(cursor.x(), cursor.y()).getType());
+    }
+
+    @Test
+    void menuCanBeOpened() {
+        editor.showMenu();
+
+        assertEquals(List.of("menu"), services.takeCalls());
+    }
+
+    @Test
+    void levelStaysOpenIfItCannotBeSaved() throws Exception {
+        // a file in place of the directory
+        Path directory = Files.writeString(userDir.resolve("file"), "");
+        editor = new EditorViewModel(new LevelStore(directory), services, services, services);
+        services.takeCalls();
+        makeValid();
+
+        editor.save();
+
+        assertEquals(List.of("error Level could not be saved to " + directory), services.takeCalls());
+        assertNull(editor.selectedLevelProperty().get());
+           assertEquals(3, editor.getLevel().count(ElementType.DIAMOND));
+    }
+
+    @Test
+    void levelStaysOpenIfItCannotBeDeleted() throws Exception {
+        makeValid();
+        editor.save();
+        services.takeCalls();
+        // Windows refuses to delete a read-only file, other systems to delete from a read-only directory
+        File locked = (File.separatorChar == '\\' ? userDir.resolve("level06.xml") : userDir).toFile();
+        assertTrue(locked.setWritable(false));
+        try {
+            // the root user can still write
+            assumeFalse(Files.isWritable(locked.toPath()));
+
+            editor.delete();
+        } finally {
+            assertTrue(locked.setWritable(true));
+        }
+
+        assertEquals(List.of("error Level could not be deleted"), services.takeCalls());
+        assertEquals("06", editor.selectedLevelProperty().get());
+        assertEquals(3, editor.getLevel().count(ElementType.DIAMOND));
+        assertTrue(store.isUserLevel("06"));
     }
 }

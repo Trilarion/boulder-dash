@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'application'
+    id 'jacoco'
     id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
@@ -35,8 +36,20 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+jacoco {
+    toolVersion = '0.8.13'
+}
+
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// coverage report, not part of the build task
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        csv.required = true
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

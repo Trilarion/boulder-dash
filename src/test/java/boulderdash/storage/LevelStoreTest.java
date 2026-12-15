@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
@@ -62,6 +63,8 @@ class LevelStoreTest {
         write("12", "");
         write("07", "");
         Files.writeString(userDir.resolve("notes.txt"), "ignored");
+        Files.writeString(userDir.resolve("level-copy.xml"), "ignored");
+        Files.createDirectory(userDir.resolve("level20.xml"));
 
         assertEquals(List.of("01", "02", "03", "04", "05", "07", "12"), store.listLevelIds());
         assertEquals("13", store.nextFreeLevelId());
@@ -244,5 +247,32 @@ class LevelStoreTest {
         assertThrows(IOException.class, () -> store.save("09", new Level(2, 2)));
 
         assertEquals(previous, Files.readString(store.getUserLevelPath("09")));
+    }
+
+    // default directory
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "some/folder"})
+    void defaultDirectoryCanBeOverridden(String configured) {
+        Path inHome = Path.of(System.getProperty("user.home"), ".boulderdash", "levels");
+        Path expected = configured == null || configured.isBlank() ? inHome : Path.of(configured);
+        String previous = System.getProperty(LevelStore.DIRECTORY_PROPERTY);
+        try {
+            setDirectoryProperty(configured);
+
+            // only creates the store, does not access the directory
+            assertEquals(expected, LevelStore.getDefault().userLevelDirectory());
+        } finally {
+            setDirectoryProperty(previous);
+        }
+    }
+
+    private static void setDirectoryProperty(String value) {
+        if (value == null) {
+            System.clearProperty(LevelStore.DIRECTORY_PROPERTY);
+        } else {
+            System.setProperty(LevelStore.DIRECTORY_PROPERTY, value);
+        }
     }
 }

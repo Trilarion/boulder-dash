@@ -86,4 +86,28 @@ class MenuViewModelTest {
 
         assertEquals(List.of("error The game could not be started"), services.takeCalls());
     }
+
+    @Test
+    void opensTheEditorAndQuits() {
+        services.takeCalls();
+
+        menu.openEditor();
+        menu.quit();
+
+        assertEquals(List.of("editor", "quit"), services.takeCalls());
+    }
+
+    @Test
+    void bundledLevelsAreOfferedIfTheSavedOnesCannotBeListed() throws Exception {
+        store.save("06", new Level(1, 1));
+        services.takeCalls();
+
+        try (var ignored = new UnreadableDirectory(userDir)) {
+            menu.activate();
+        }
+
+        assertEquals(List.of("error Saved levels could not be listed in " + userDir, "start music"),
+                services.takeCalls());
+        assertEquals(List.of("01", "02", "03", "04", "05"), menu.getLevels());
+    }
 }

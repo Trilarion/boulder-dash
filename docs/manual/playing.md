@@ -12,7 +12,7 @@ those you did not need.
 ## Controls
 
 - **Arrow keys:** move Rockford. Hold a key towards a boulder to push it sideways.
-- **Pause:** stops the game. Press it again to continue.
+- **Pause:** stops the game, and **Paused** is shown on the cave. Press it again to continue.
 - **Restart:** starts the level from the beginning.
 - **Help:** opens this manual and pauses the game. Press **Pause** to continue.
 - **Menu:** leaves the game.
