@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.OptionalInt;
-import java.util.random.RandomGenerator;
+import java.util.Random;
 
 /**
  * A running game. Turns what happens in it into sounds, and can start the level again.
@@ -65,7 +65,8 @@ public final class GameViewModel {
     }
 
     private void startGame() throws LevelLoadException, InvalidLevelException {
-        game = new Game(store.load(levelId), RandomGenerator.getDefault(), this::handle);
+        // not RandomGenerator.getDefault(), which needs a module that the packaged game does not contain
+        game = new Game(store.load(levelId), new Random(), this::handle);
         update();
     }
 

@@ -15,6 +15,7 @@ java {
 }
 
 application {
+    mainModule = 'boulderdash'
     mainClass = 'boulderdash.app.Main'
 }
 
@@ -57,13 +58,57 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
-tasks.named('jar') {
-    manifest {
-        attributes('Main-Class': application.mainClass)
+def platform = System.getProperty('os.name').toLowerCase(Locale.ROOT).startsWith('windows') ? 'windows'
+        : System.getProperty('os.name').startsWith('Mac') ? 'macos' : 'linux'
+def packageDirectory = layout.buildDirectory.dir('package')
+
+// The game with its own Java runtime. jpackage only creates it for the platform it runs on. All jars have to be modules
+// with a module descriptor, otherwise jlink, which jpackage uses for the runtime, refuses them.
+tasks.register('packageApp', Exec) {
+    group = 'distribution'
+    description = 'Creates an application that does not need an installed Java.'
+    def installation = tasks.named('installDist')
+    dependsOn installation
+
+    def icons = [windows: 'src/main/packaging/app_icon.ico', linux: 'src/main/resources/drawable/app/app_icon.png']
+    // there is no icon in the format of macOS
+    def icon = icons[platform]
+
+    inputs.dir(installation.map { new File(it.destinationDir, 'lib') })
+    if (icon != null) {
+        inputs.file(icon)
     }
-    // include JavaFX, so that the jar runs on its own, but only on the platform it was built on
-    from {
-        configurations.runtimeClasspath.collect { zipTree(it) }
+    outputs.dir(packageDirectory)
+
+    def launcher = javaToolchains.launcherFor(java.toolchain)
+    inputs.property('javaVersion', launcher.map { it.metadata.javaRuntimeVersion })
+    executable = launcher.get().metadata.installationPath.file(platform == 'windows' ? 'bin/jpackage.exe' : 'bin/jpackage').asFile
+    args '--type', 'app-image',
+            '--name', project.name,
+            '--app-version', project.version,
+            '--module-path', new File(installation.get().destinationDir, 'lib'),
+            '--module', "${application.mainModule.get()}/${application.mainClass.get()}",
+            '--jlink-options', '--strip-debug --no-header-files --no-man-pages --strip-native-commands --compress zip-6',
+            '--dest', packageDirectory.get().asFile
+    if (icon != null) {
+        args '--icon', file(icon)
     }
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    doFirst {
+        // jpackage does not overwrite an existing application
+        packageDirectory.get().asFile.deleteDir()
+    }
+}
+
+tasks.register('packageZip', Zip) {
+    group = 'distribution'
+    description = 'Creates a zip file of the application that does not need an installed Java.'
+    archiveClassifier = "${platform}-${System.getProperty('os.arch')}"
+    from(tasks.named('packageApp'))
+    from('LICENSE.txt') {
+        // on macOS the application is a bundle, which should not be changed
+        into(platform == 'macos' ? '' : project.name)
+    }
+    // otherwise the program is not executable on Linux and macOS
+    useFileSystemPermissions()
 }

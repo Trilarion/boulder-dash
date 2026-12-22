@@ -14,10 +14,10 @@ Boulder Dash game in Java, using JavaFX. The rules, mechanics and architecture a
 - Start the game: `./gradlew run`. It opens windows and plays music.
 - Create a runnable distribution: `./gradlew installDist`, then start the script in
   `build/install/Boulder Dash/bin`.
-- Create a jar that includes JavaFX: `./gradlew jar`, then `java -jar "build/libs/Boulder Dash-1.0.jar"`.
-  It only runs on the platform it was built on.
+- Create an application with its own Java runtime: `./gradlew packageApp`. The result is in `build/package` and only
+  runs on the platform it was built on. `./gradlew packageZip` also creates a zip file of it in `build/distributions`.
 - Saved levels go to `~/.boulderdash/levels`. To use another folder with the distribution, set
-  `JAVA_OPTS=-Dboulderdash.levels.dir=<folder>`.
+  `JAVA_OPTS=-Dboulderdash.levels.dir=<folder>`. With the application, use `JAVA_TOOL_OPTIONS` instead.
 
 ## Test
 
@@ -32,6 +32,10 @@ Boulder Dash game in Java, using JavaFX. The rules, mechanics and architecture a
 Tests use JUnit 6, are in `src/test/java` and run without a started JavaFX application, so they cannot create
 windows. They must not play sound, and they must not write to the real level folder: use a temporary
 directory.
+
+The tests run on the class path and do not check `module-info.java`. After a change of the dependencies or of the
+module, or when using a new part of the JDK, also create the application with `./gradlew packageApp`, start it and play a
+level. Its runtime lacks modules that Java only looks up at run time, which `./gradlew run` does not show.
 
 ## Documentation
 

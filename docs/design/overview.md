@@ -160,6 +160,15 @@ The code is in `src/main/java/boulderdash`.
 
 `ArchitectureTest` checks these dependencies. Images, sounds and bundled levels are in `src/main/resources`.
 
+### Module and packaging
+
+The game is a single Java module, `boulderdash`, see `module-info.java`. It only exports `app`, and only to JavaFX, which
+creates the application class.
+
+The Gradle task `packageApp` uses `jpackage` to create an application that contains a Java runtime with only the modules
+the game needs. Players do not need an installed Java. A library can only be added if it is a module with a module
+descriptor, as others are not accepted for the runtime.
+
 ### Model
 
 - **`Level`:** the grid, with a steel wall around it, name and creation date. Every cell contains an `Element`.

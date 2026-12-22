@@ -4,8 +4,8 @@ import boulderdash.client.service.ErrorReporter;
 import javafx.application.Application;
 
 /**
- * Starts the game. This is not the JavaFX application class itself, as Java refuses to start such a class
- * from a plain jar.
+ * Starts the game. This is not the JavaFX application class itself, so that errors are already reported while JavaFX
+ * starts.
  */
 public final class Main {
     /**
